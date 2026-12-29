@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>여럿여행</title>
+<meta name="claude:search" content="친구 여러 명이 여행 계획을 같이 쓰는 웹 서비스. 일정, 할 일, 장소, 숙소·교통, 예산, 준비물, 메모를 함께 편집하고, 채팅방에서 글, 사진, 장소, 반응을 주고받고, 방장·관리자·편집자·뷰어 역할과 세부 권한, 초대 링크, 활동 기록을 관리한다. 파란 히어로와 풍경 일러스트, 흰 카드로 정리한 여행 플래너.">
+<meta property="og:title" content="여행 계획, 같이 써요">
+<meta property="og:description" content="초대를 수락하면 일정과 예산을 함께 볼 수 있어요.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<style>
+:root{color-scheme:light;--ink:#17181a;--sub:#6a6e75;--line:#ecedef;--fill:#f4f5f6;--bad:#d92d2d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);color-scheme:light;font:16px/1.5 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.01em;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+h1{font-size:28px;line-height:1.25;font-weight:700;letter-spacing:-.03em}
+h2{font-size:20px;line-height:1.35;font-weight:700;letter-spacing:-.02em}h3{font-size:16px;line-height:1.45;font-weight:600}
+b{font-weight:600}
+button,input,select,textarea{font:inherit;letter-spacing:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;text-align:inherit}
+a{color:inherit;text-decoration:none}
+svg{display:block;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.wrap{max-width:680px;margin:auto;padding-inline:20px}
+.mute{color:var(--sub);font-size:14px}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;background:var(--ink);color:#fff;font-weight:600;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.btn.line{background:var(--fill);color:var(--ink)}
+.btn.bad{background:var(--bad)}
+.btn.big{width:100%;min-height:52px;font-size:16px;margin-top:24px}
+.btn:disabled{opacity:.35;cursor:default}
+.link{min-height:44px;font-size:15px;font-weight:500;color:var(--sub)}
+.link.bad{color:var(--bad)}
+@media(hover:hover){.link:hover{color:var(--ink)}.link.bad:hover{color:var(--bad);text-decoration:underline}.btn.line:hover{background:#eaebed}}
+.ib{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;flex:none}
+.av{--s:36px;width:var(--s);height:var(--s);flex:none;border-radius:50%;display:grid;place-items:center;overflow:hidden;font-weight:600;font-size:calc(var(--s)*.4);letter-spacing:0;color:color-mix(in srgb,var(--c) 78%,#000);background:color-mix(in srgb,var(--c) 17%,#fff)}
+.av img{width:100%;height:100%;object-fit:cover}
+.stack{display:flex;align-items:center;min-height:44px}.stack .av{--s:30px;box-shadow:0 0 0 2px #fff}.stack .av+.av{margin-left:-7px}
+.tag{font-size:13px;font-weight:500;color:var(--sub);white-space:nowrap}
+.row{display:flex;align-items:center;gap:12px}.grow{flex:1}.wrapy{flex-wrap:wrap}
+label.f{display:block;margin-top:16px;font-size:14px;font-weight:500;color:var(--sub)}
+input:not([type=checkbox],[type=radio],[type=file]),select,textarea{display:block;width:100%;min-height:50px;margin-top:6px;padding:11px 14px;border:1px solid transparent;border-radius:10px;background:var(--fill);font-size:16px;font-weight:400;color:var(--ink);appearance:none}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ink)!important;background:#fff}
+select{padding-right:34px;background:var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%236a6e75' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center}
+textarea{min-height:100px;resize:vertical}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+@media(max-width:350px){.two{grid-template-columns:minmax(0,1fr)}}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;cursor:pointer}
+.sw input{appearance:none;flex:none;width:46px;height:28px;border-radius:14px;background:#d5d7db;position:relative;margin:0;cursor:pointer;transition:background .15s}
+.sw input::after{content:"";position:absolute;inset:3px auto auto 3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:translate .15s}
+.sw input:checked{background:var(--ink)}.sw input:checked::after{translate:18px}
+.sw input:disabled{opacity:.45}
+dialog{border:0;padding:0;width:min(460px,100vw);max-width:none;max-height:min(90dvh,820px);border-radius:20px;color:var(--ink);background:#fff;overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:rgb(23 24 26/.4)}
+dialog>.in{padding:0 20px 28px}
+dialog .top{position:sticky;top:0;z-index:2;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 8px}
+.x{margin-right:-12px}
+@media(max-width:600px){dialog{margin:auto 0 0;width:100vw;border-radius:20px 20px 0 0}}
+#toast{position:fixed;inset:auto 16px 92px;margin:auto;width:fit-content;max-width:min(420px,calc(100vw - 32px));border:0;padding:12px 18px;border-radius:12px;background:var(--ink);color:#fff;font-size:15px;font-weight:500}
+#toast button{font-weight:600;margin-left:14px;text-decoration:underline;text-underline-offset:3px;min-height:28px}
+.demo{background:var(--fill);font-size:13px;color:var(--sub)}
+.demo .wrap{display:flex;gap:8px;align-items:center;min-height:44px}
+.demo label{flex:1;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.demo select{width:auto;min-height:36px;margin:0;padding:4px 22px 4px 4px;border:0;font-weight:600;background-position:right 4px center}
+.demo button{min-height:44px;color:var(--ink);font-weight:600;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 여행 머리 */
+.head{padding-block:6px 10px}
+.bar{display:flex;align-items:center;min-height:52px}
+.bar .ib:first-child{margin-left:-12px}.bar .ib:last-child{margin-right:-12px}
+.when{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:6px;color:var(--sub);font-size:15px}.when b{color:var(--ink)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--bad)}
+.tabs{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;min-height:48px;color:var(--sub);font-weight:500;border-block:2px solid transparent}
+.tabs button[aria-current=page]{color:var(--ink);font-weight:700;border-bottom-color:var(--ink)}
+.off{background:var(--fill);color:var(--sub);text-align:center;font-size:13px;padding:8px 16px}
+.body{padding-block:20px 120px}
+.fab{position:fixed;z-index:4;right:max(20px,calc(50vw - 320px));bottom:24px;width:56px;height:56px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;box-shadow:0 6px 20px rgb(23 24 26/.22)}
+
+/* 목록 */
+.days{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:-6px -20px 22px;padding:2px 14px}
+.days button{flex:none;width:52px;padding:6px 0;text-align:center;font-size:13px;color:var(--sub);line-height:1.3}
+.days b{display:grid;place-items:center;width:40px;height:40px;margin:4px auto 0;border-radius:50%;font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums}
+.days button[aria-pressed=true]{color:var(--ink);font-weight:600}.days button[aria-pressed=true] b{background:var(--ink);color:#fff}
+.li{position:relative;display:flex;gap:14px;padding:14px 0;align-items:flex-start}
+.li+.li{border-top:1px solid var(--line)}
+.li .t{width:50px;flex:none;font-weight:600;line-height:1.45;font-variant-numeric:tabular-nums}
+.li .t small{display:block;font-size:13px;font-weight:400;color:var(--sub)}
+.li h3 .tag{margin-left:8px;font-weight:400}
+.ed{font-weight:600}.ed::after{content:"";position:absolute;inset:0;border-radius:10px}.ed:focus-visible{outline:0}.ed:focus-visible::after{outline:2px solid var(--ink)}
+.li p{white-space:pre-wrap;font-size:15px;color:#3e4147;margin-top:2px}
+.li .amt{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.li.done h3{text-decoration:line-through;color:var(--sub);font-weight:400}.li.done .ed{font-weight:400;color:inherit;text-decoration:inherit}
+.ln{display:flex;flex-wrap:wrap;gap:0 14px}
+.ln a,.ln button{position:relative;z-index:1;display:inline-flex;align-items:center;gap:4px;min-height:32px;font-size:14px;color:var(--sub);font-weight:500}
+.ft{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;margin-top:2px}
+.by{display:flex;align-items:center;gap:6px;min-height:32px;font-size:13px;color:var(--sub)}.by .av{--s:18px;font-size:10px}
+.ck{appearance:none;width:24px;height:24px;margin:0;flex:none;border:1.6px solid #c3c6cb;border-radius:50%;cursor:pointer;display:grid;place-items:center;position:relative;z-index:1}
+.ck::before{content:"";position:absolute;inset:-11px}
+.ck:checked{background:var(--ink);border-color:var(--ink)}.ck:checked::after{content:"";width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;rotate:45deg;translate:0 -1px}
+.ck:disabled{opacity:.5;cursor:default}
+.fresh::before{content:"";position:absolute;inset:0 -10px;border-radius:12px;background:var(--c);opacity:0;pointer-events:none;animation:fresh 2.4s ease-out}@keyframes fresh{0%,35%{opacity:.12}}
+.empty{padding:64px 0;text-align:center;color:var(--sub)}
+.sum{padding-bottom:20px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.sum strong{display:block;font-size:30px;line-height:1.3;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.split{display:flex;gap:28px;margin-top:10px;font-size:14px;color:var(--sub)}.split b{display:block;font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
+.cats{display:flex;gap:2px;height:8px;margin-top:20px;border-radius:4px;overflow:hidden}.cats i,.keys i{background:var(--k)}
+.keys{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:10px;font-size:13px;color:var(--sub)}.keys i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.prog{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin:8px 0 6px}.prog i{display:block;height:100%;background:var(--ink)}
+
+/* 멤버, 기록, 공유 */
+.mem{display:flex;gap:12px;padding:12px 0;align-items:center}
+.lg{display:flex;gap:12px;padding:10px 0;font-size:15px}.lg .av{--s:32px}
+.lg time{display:block;font-size:13px;color:var(--sub)}.lg q{quotes:none;display:block;color:var(--sub)}
+.role{display:flex;gap:12px;padding:12px 14px;border-radius:12px;cursor:pointer;margin-inline:-14px}.role:has(:checked){background:var(--fill)}
+.role input,.vs input{width:20px;height:20px;accent-color:var(--ink);margin:2px 0 0;flex:none}
+.lnk{display:flex;gap:6px;align-items:center;margin-top:12px;background:var(--fill);border-radius:12px;padding:6px 6px 6px 14px}
+.lnk code{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:14px/1.4 inherit;font-family:inherit;color:var(--sub)}
+section+section{margin-top:30px}
+.req{background:var(--fill);border-radius:14px;padding:14px 16px}
+details summary{cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:space-between;font-weight:500;list-style:none}details summary::-webkit-details-marker{display:none}details summary svg{transition:rotate .15s}details[open] summary svg{rotate:180deg}
+.vs{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;gap:12px;margin-top:8px;cursor:pointer;white-space:pre-wrap}.vs:has(:checked){border-color:var(--ink)}
+
+/* 로그인, 참여, 내 여행 */
+.gate{min-height:88dvh;display:grid;place-items:center;padding-block:40px}
+.gate .wrap{width:100%;max-width:420px}
+.gate .card{margin-top:32px}
+.trip{display:flex;gap:16px;align-items:center;width:100%;padding:18px 0}.trip+.trip{border-top:1px solid var(--line)}
+.trip .d{margin-left:auto;font-weight:600;white-space:nowrap}
+
+/* 흰 여백, 회색 타일, 파란색 하나 */
+:root{--ink:#1a1a1a;--sub:#6b6b6b;--fill:#f3f3f3;--line:#eee;--blue:#3f7ad8;--lift:0 8px 22px rgb(0 0 0/.09)}
+.wrap{padding-inline:24px}
+h1{font-size:30px}
+.btn{border-radius:99px;padding-inline:20px}.btn.big{min-height:54px;box-shadow:var(--lift)}
+input:not([type=checkbox],[type=radio],[type=file]),select,textarea{border-radius:14px;padding-inline:16px}
+.cap{display:flex;align-items:center;border-radius:99px;background:#fff;border:1px solid #e2e2e2;box-shadow:0 6px 18px rgb(0 0 0/.05);min-height:48px}
+.cap .ib{width:46px;height:46px}.cap .word{min-height:46px;padding:0 8px 0 20px;font-weight:600;display:flex;align-items:center;gap:6px}.cap .word:last-child{padding-right:20px}
+.head{padding-block:12px 6px}.bar{justify-content:space-between;margin-bottom:22px}.bar .ib:first-child,.bar .ib:last-child{margin:0}
+.when{font-size:16px}.stack{margin-top:6px}
+.demo{background:#fff;border-bottom:1px solid var(--line)}.demo select{background-color:#fff}
+.sub{display:flex;gap:6px;margin:0 -24px 22px;padding:0 24px;overflow-x:auto;scrollbar-width:none}
+.sub button{flex:none;min-height:44px;padding:0 18px;border-radius:99px;font-weight:500;color:var(--sub)}
+.sub button[aria-pressed=true]{background:var(--fill);color:var(--ink);font-weight:600}
+.nav{position:fixed;z-index:5;inset:auto 0 0;background:rgb(255 255 255/.94);backdrop-filter:blur(12px)}
+.nav .wrap{display:flex;justify-content:space-between;padding:8px 12px 14px}
+.nav button{flex:1;max-width:96px;min-height:58px;border-radius:29px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:12px;font-weight:500;color:var(--sub)}
+.nav button[aria-current=page]{background:var(--fill);color:var(--ink);font-weight:600}
+.fab{bottom:98px;right:max(24px,calc(50vw - 316px));box-shadow:0 8px 22px rgb(0 0 0/.2)}
+.home .fab{bottom:28px}
+.body{padding-block:18px 190px}#toast{border-radius:99px;bottom:104px}
+.tile{width:52px;height:52px;flex:none;border-radius:17px;background:var(--fill);color:#666;display:grid;place-items:center;font-size:13px;font-weight:600;text-align:center;line-height:1.2}
+.tile.on{background:var(--blue);color:#fff;box-shadow:var(--lift)}
+.days{gap:10px;margin:0 -24px 20px;padding:2px 24px 22px}
+.days button{width:58px;height:64px;padding:0;border-radius:19px;background:var(--fill);line-height:1.25}
+.days b{display:block;width:auto;height:auto;margin:0;font-size:19px;font-weight:600}
+.days button[aria-pressed=true]{background:var(--blue);color:#fff;box-shadow:var(--lift)}.days button[aria-pressed=true] b{background:none;color:#fff}
+.li{padding:15px 0}.li+.li,.trip+.trip{border-top:0}
+.li .t{width:52px}.sum{border:0;padding-bottom:14px}
+.cats{height:10px;border-radius:5px}
+.prog{height:6px;border-radius:3px;background:var(--fill)}
+.lnk{border-radius:99px;padding-left:20px}.lnk .btn{min-height:42px}
+dialog{border-radius:28px}dialog>.in{padding-inline:24px}@media(max-width:600px){dialog{border-radius:28px 28px 0 0}}
+.role,.vs,.req{border-radius:18px}
+.none{padding:56px 0 20px;text-align:center}.none h2{margin-top:26px}.none p{color:var(--sub);margin:8px auto 26px;max-width:21em}
+.tiles{display:flex;justify-content:center;gap:14px;margin:0 -24px;overflow:hidden;padding:4px 0 24px;margin-bottom:-24px;mask:linear-gradient(90deg,transparent 2%,#000 38% 62%,transparent 98%)}
+.tiles .tile{width:58px;height:58px;border-radius:19px}
+.gate .wrap{text-align:center}.gate .card{text-align:left}.gate h1{margin-top:28px;font-size:26px}.gate .when{justify-content:center}.gate .wrapy{justify-content:center}
+.trip{padding:12px 0}.trip .tile{width:60px;height:60px;border-radius:20px}
+
+/* 색 카드로 칸 나누기 */
+:root{--ink:#20264f;--sub:#666c8a;--fill:#f3f4fb;--line:#e1e4f0;--blue:#f0562f;--navy:#2b3470;--lift:0 8px 20px rgb(240 86 47/.28)}
+.btn{background:var(--navy)}.btn.line{background:#e9ebf7;color:var(--navy)}.btn.bad{background:var(--bad)}.btn.big{box-shadow:none}
+.fab{background:var(--navy);box-shadow:0 8px 22px rgb(43 52 112/.32)}#toast{background:var(--navy)}
+.ck:checked,.sw input:checked{background:var(--navy);border-color:var(--navy)}.role input,.vs input{accent-color:var(--blue)}
+.cap{border-color:var(--line);box-shadow:none}
+.head{background:var(--fill);padding-block:12px 14px;border-radius:0 0 26px 26px}.home .head{padding-bottom:20px}
+.head .stack .av{box-shadow:0 0 0 2px var(--fill)}
+.body{padding-top:22px}
+.nav{border-top:1px solid var(--line)}.nav button[aria-current=page]{background:#ffe9e3;color:#c33c18}
+.sub{gap:0;margin:0 0 20px;padding:4px;background:var(--fill);border-radius:99px}.sub button{flex:1;padding:0 8px;text-align:center}
+.sub button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgb(43 52 112/.14)}
+.days{margin-bottom:4px}.days button{background:var(--fill)}
+.ttl{display:flex;align-items:center;gap:12px;margin-bottom:14px}.ttl p{color:var(--sub);font-size:14px}.ttl .btn{display:none}
+.body>ul,.body .cards{display:grid;gap:10px}
+.li,.mem,.lg,.trip{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:#fff}
+.li.tone{background:var(--bg);border-color:transparent}.li.tone h3,.li.tone .ed{color:var(--fg)}
+.li.tone .mute,.li.tone p,.li.tone .by,.li.tone .ln>*,.li.tone h3 .tag{color:color-mix(in srgb,var(--fg) 82%,#445)}
+.li .ro{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--dot);color:var(--fg)}
+.li .ft{margin-top:6px}.li:not(.tone) .ft{border-top:1px solid var(--line);margin-top:10px;padding-top:4px}
+.slot{display:grid;grid-template-columns:46px minmax(0,1fr);gap:10px;position:relative}
+.slot .t{font-size:14px;font-weight:600;color:var(--sub);font-variant-numeric:tabular-nums;padding-top:1px}
+.slot::before{content:"";position:absolute;left:56px;right:0;top:11px;border-top:1px solid var(--line)}
+.slot .li{margin-top:22px}.slot+.slot{margin-top:4px}
+.fresh::before{display:none}.fresh{animation:ring 2.6s ease-out}@keyframes ring{0%,45%{box-shadow:0 0 0 3px var(--c)}}
+.sum{background:var(--fill);border-radius:20px;padding:20px;margin-bottom:16px}
+.split{gap:10px}.split span{flex:1;background:#fff;border-radius:12px;padding:10px 14px}
+.pro{background:var(--fill);border-radius:16px;padding:14px 16px;margin-bottom:12px;font-size:14px;color:var(--sub)}.pro .prog{background:#fff;margin:8px 0 2px}.prog i{background:var(--blue);border-radius:3px}
+.main-t{margin-bottom:14px}
+.trips{display:grid;gap:12px}.trip .tile{flex:none}
+.tile.on{box-shadow:none}.tiles .tile.on{box-shadow:var(--lift)}
+.pane{border:1px solid var(--line);border-radius:18px;padding:16px}.pane+.pane,section.pane{margin-top:12px}.pane details summary{min-height:44px}.pane details[open]>summary{margin-bottom:4px}
+.pane .sw+.sw,.pane .row+.row{border-top:1px solid var(--line)}
+.role{margin:0;border:1px solid var(--line);margin-top:8px}.role:has(:checked){background:#fff1ed;border-color:#f7b7a5}.vs:has(:checked){background:#fff1ed;border-color:#f7b7a5}
+input:not([type=checkbox],[type=radio],[type=file]),select,textarea{border-color:var(--line)}
+aside{display:none}
+.pane:has(#d-em){padding-block:6px}
+@media(max-width:600px){.slot{grid-template-columns:42px minmax(0,1fr);gap:8px}.slot::before{left:50px}.slot .li{padding:12px;gap:10px;margin-top:20px}.li .ro{width:36px;height:36px}.slot .ft{margin:4px 0 -4px -46px}}
+@media(min-width:1000px){
+body:has(.app){background:#d9dfec}
+.app{max-width:1280px;margin:24px auto;background:#fff;border-radius:32px;overflow:clip;display:grid;grid-template-columns:200px minmax(0,1fr) 304px;grid-template-rows:auto auto 1fr;min-height:calc(100dvh - 100px)}
+@media(max-width:1328px){.app{margin-inline:24px}}
+.app .wrap{max-width:none;padding-inline:32px}
+.app .nav{grid-area:1/1/4/2;position:static;background:var(--fill);border:0;backdrop-filter:none}
+.app .nav .wrap{position:sticky;top:0;flex-direction:column;gap:6px;padding:92px 16px 24px}
+.app .nav button{flex:none;max-width:none;min-height:48px;border-radius:14px;display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:0 16px;font-size:15px}
+.app .nav button[aria-current=page]{background:#fff}
+.app .head{grid-area:1/2;background:none;border-radius:0;padding-top:24px}.app .head .stack .av{box-shadow:0 0 0 2px #fff}
+.app .off{grid-area:2/2}.app .body{grid-area:3/2;width:100%;margin:0;padding-block:16px 48px}
+.app aside{grid-area:1/3/4/4;display:block;border-left:1px solid var(--line);padding:28px 24px}
+.app .fab{display:none}.ttl .btn{display:inline-flex}
+aside .who{text-align:center;margin-bottom:20px}aside .who .av{margin:0 auto 10px}
+.stat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat div{background:var(--fill);border-radius:16px;padding:14px;font-size:13px;color:var(--sub)}.stat b{display:block;font-size:21px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}.stat div:first-child b{color:#d6431e}.stat .wide{grid-column:1/-1}
+aside h3{margin:26px 0 10px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;font-size:13px;row-gap:3px}.cal>*{height:34px;display:grid;place-items:center;text-align:center;color:var(--sub);font-variant-numeric:tabular-nums}
+.cal button{background:#ffe9e3;color:#c33c18;font-weight:600}.cal button:nth-child(7n+1),.cal .a{border-radius:10px 0 0 10px}.cal button:nth-child(7n),.cal .z{border-radius:0 10px 10px 0}.cal .a.z{border-radius:10px}.cal button[aria-pressed=true]{background:var(--blue);color:#fff;border-radius:10px}
+aside .lg{border:0;padding:7px 0;font-size:14px}aside .lg .av{--s:28px}
+}
+
+/* 채팅 */
+.nav button{position:relative}.nav .bdg{position:absolute;top:5px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#d6431e;color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center}
+.nav button{min-width:0}
+.chat{display:flex;flex-direction:column;background:#fff}
+.c-top{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line)}.c-top h2{font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.c-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 16px 18px;overflow-anchor:none}
+.c-day{text-align:center;font-size:13px;color:var(--sub);margin:18px 0 12px}.c-day span{background:var(--fill);padding:5px 14px;border-radius:99px}
+.m{display:grid;grid-template-columns:36px minmax(0,1fr);gap:0 9px;margin-top:4px}.m.first{margin-top:14px}
+.m .av{grid-row:1/3}.m .nm{font-size:13px;font-weight:600;margin-bottom:4px}.m .in{grid-column:2;display:flex;flex-direction:column;align-items:flex-start}
+.m.me{display:block}.m.me .in{align-items:flex-end}
+.m .ln2{display:flex;align-items:flex-end;gap:2px;max-width:100%}.m.me .ln2{flex-direction:row-reverse}
+.bb{background:var(--fill);padding:9px 14px;border-radius:18px;white-space:pre-wrap;max-width:min(440px,68vw);line-height:1.45;overflow-wrap:anywhere}
+.first .bb{border-top-left-radius:6px}.me .bb{background:var(--navy);color:#fff}.me.first .bb{border-radius:18px 6px 18px 18px}
+.bb a{text-decoration:underline;text-underline-offset:3px}.bb.gone{background:none;border:1px dashed #c9cde0;color:var(--sub)}
+.ph{display:block;border:1px solid var(--line);width:min(260px,62vw);border-radius:18px;overflow:hidden;background:var(--fill)}.ph img{display:block;width:100%;height:100%;object-fit:cover}
+.pl{width:min(270px,64vw);border-radius:18px;background:var(--bg);color:var(--fg);padding:14px}.pl .row{gap:10px}.pl .ro{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--dot);flex:none}
+.pl .two{margin-top:12px;gap:6px}.pl .two button{min-height:40px;border-radius:12px;background:rgb(255 255 255/.72);font-size:14px;font-weight:600;text-align:center;color:inherit}.pl .two button:only-child{grid-column:1/-1}
+.mt{font-size:12px;color:var(--sub);display:grid;padding:0 4px 2px;line-height:1.35;white-space:nowrap}.mt b{color:#d6431e;font-weight:600}.me .mt{text-align:right}
+.sm{width:36px;height:36px;display:grid;place-items:center;color:#8b90ab;flex:none;border-radius:50%}
+.rx{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.rx button{min-height:32px;padding:0 10px;border-radius:99px;border:1px solid var(--line);background:#fff;font-size:14px;font-weight:600;color:var(--sub)}.rx button[aria-pressed=true]{background:#fff1ed;border-color:#f7b7a5;color:#c33c18}
+.m .fail{font-size:13px;color:var(--bad);font-weight:600;min-height:36px}
+.c-new{position:absolute;bottom:100%;left:50%;translate:-50% -10px;padding:0 18px;min-height:40px;border-radius:99px;background:var(--navy);color:#fff;font-size:14px;font-weight:600;white-space:nowrap;box-shadow:0 6px 18px rgb(43 52 112/.28)}.c-new[hidden]{display:none}
+.c-in{position:relative;display:flex;align-items:flex-end;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.c-in textarea{min-height:46px;height:46px;max-height:130px;margin:0;border-radius:23px;resize:none;padding:10px 18px}
+.c-in .ib{width:46px;height:46px;background:#e9ebf7;color:var(--navy)}.c-in .go{background:var(--navy);color:#fff}.c-in .go:disabled{opacity:.35}
+.emo{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:12px}.emo button{height:52px;border-radius:16px;background:var(--fill);font-size:25px;text-align:center}.emo button[aria-pressed=true]{background:#ffe0d7}
+.pick{display:grid;gap:8px;margin-top:14px;max-height:44dvh;overflow:auto}.pick button{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--bg);color:var(--fg);font-weight:600}.pick .ro{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--dot);flex:none}
+.big-ph{display:block;max-width:100%;max-height:72dvh;margin:auto;border-radius:14px}
+@media(max-width:999px){.chatting .head,.chatting .nav,.chatting .off{display:none}.chatting .body{padding:0}.chat{position:fixed;z-index:6;left:0;right:0;top:calc(var(--vt,0px) + var(--db,0px));height:calc(var(--vh,100dvh) - var(--db,0px))}body:has(.chatting){overflow:hidden}body:has(.chatting) .demo{position:relative;z-index:7}}
+@media(min-width:1000px){.chatting .head{display:none}.app.chatting .body{grid-area:1/2/4/3;padding:0}.chat{height:calc(100dvh - 48px - var(--db,0px));position:sticky;top:0}.c-top{padding:22px 28px 16px}.c-top .cap{display:none}.c-list{padding-inline:28px}.c-in{padding:14px 24px 20px}}
+
+/* 블루 히어로 + 흰 카드 */
+:root{--ink:#111b2e;--sub:#566174;--fill:#eef3f9;--line:#e2e9f2;--blue:#0a66e8;--navy:#0a66e8;--deep:#0b2f66;--lift:0 8px 20px rgb(10 102 232/.28);--sky:linear-gradient(160deg,#1b8cf7 0%,#0a66e8 48%,#0449bd 100%);--card:0 2px 10px rgb(18 52 104/.06)}
+body{background:var(--fill)}
+.btn{border-radius:14px}.btn.line{background:#e3eefd;color:#0850bd}@media(hover:hover){.btn.line:hover{background:#d5e5fb}}
+input:not([type=checkbox],[type=radio],[type=file]),select,textarea{background-color:#f4f7fb}
+#toast{background:var(--deep);border-radius:14px}
+.demo{background:#fff}.demo select{background-color:#fff}
+.head{position:relative;overflow:hidden;background:var(--sky);color:#fff;border-radius:0;padding-block:12px 62px;isolation:isolate}
+.head.mini{padding-bottom:48px}.home .head{padding:26px 0 74px;min-height:310px}
+.scene{position:absolute;z-index:-1;inset:0;width:100%;height:100%;overflow:visible;stroke:none}
+.head h1{font-size:30px;line-height:1.25}.head.mini h1{font-size:24px}.head .bar{margin-bottom:18px}.head.mini .bar{margin-bottom:12px}
+.head .when{color:#fff}.head .when b{color:#fff}
+.head .cap{background:rgb(4 38 96/.34);border:0;backdrop-filter:blur(8px)}
+.head .pair{display:flex;gap:8px}.head .go-share{min-height:48px;padding:0 20px;border-radius:99px;background:#fff;color:#0850bd;font-weight:700;display:flex;align-items:center;gap:6px}
+.head .stack{margin-top:14px}.head .stack .av{box-shadow:0 0 0 2px #fff}
+.app>.body{position:relative;padding-top:24px}
+.head.mini~.body{border-radius:26px 26px 0 0;margin-top:-26px;background:var(--fill)}
+.quick{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:#fff;border-radius:18px;margin:-66px 0 24px;padding:16px 4px;text-align:center;box-shadow:0 10px 28px rgb(9 52 120/.14)}
+.quick div{padding:0 4px;font-size:13px;color:var(--sub)}.quick div+div{border-left:1px solid var(--line)}.quick b{display:block;margin-top:3px;font-size:16px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.nav{background:#fff;border-top:1px solid var(--line);backdrop-filter:none}.nav button{min-height:54px;gap:3px;color:#667085}
+.nav button[aria-current=page]{background:none;color:var(--blue);font-weight:700}.nav button[aria-current=page] svg{fill:#cfe2fd}
+.nav .wrap{padding:6px 8px 10px}
+.fab{background:var(--blue);box-shadow:0 10px 24px rgb(10 102 232/.38)}
+.sub{background:#dfe8f3}
+.ttl h2,.main-t h2{font-size:22px}
+.days button{background:#fff;color:var(--sub);border-radius:16px;box-shadow:var(--card)}.days button[aria-pressed=true]{background:var(--blue);box-shadow:0 8px 18px rgb(10 102 232/.3)}
+.li,.mem,.lg,.trip,.li.tone{background:#fff;border:0;border-radius:18px;box-shadow:var(--card);padding:16px}
+.li h3{font-size:17px;font-weight:700}.li .ed{font-weight:700}
+.li.tone h3,.li.tone .ed{color:var(--ink)}.li.tone .mute,.li.tone p,.li.tone .by,.li.tone .ln>*{color:var(--sub)}
+.li p{color:#374357}
+.li h3 .tag,.li.tone h3 .tag{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:7px;background:var(--bg);color:var(--fg);font-size:12px;font-weight:600;vertical-align:2px;letter-spacing:0}
+.ro,.li .ro,.pl .ro,.pick .ro{border-radius:14px;color:var(--fg);background:var(--dot)}.li .ro{width:46px;height:46px}
+.li .ft,.li:not(.tone) .ft{border-top:1px solid var(--line);margin-top:12px;padding-top:6px}
+.slot .t{color:var(--blue);font-weight:700}.slot::before{border-color:#d3deeb}
+.ck{border-color:#aeb9c9}.sw input:not(:checked){background:#c3ccd8}
+.sum{background:var(--sky);color:#fff;border-radius:22px;padding:20px}.sum .mute,.sum .split{color:#e3eeff}.sum strong{font-size:32px}
+.split span{background:rgb(3 40 104/.3)}.split b{color:#fff}
+.wb{background:#fff;border-radius:14px;padding:14px;margin-top:12px}.wb .cats{margin:0}.wb .keys{color:var(--sub)}
+.pro{background:#fff;box-shadow:var(--card)}.pro .prog{background:#e4ebf4}
+.tile{background:#fff;box-shadow:var(--card);color:#7d8aa0}.tile.on{background:var(--blue)}.tiles .tile.on{box-shadow:0 10px 22px rgb(10 102 232/.32)}
+.role:has(:checked),.vs:has(:checked){background:#eaf3ff;border-color:#8dbcf8}
+.dot,.nav .bdg{background:#e5342b}.req{background:#fff;box-shadow:var(--card)}
+dialog .req{background:var(--fill);box-shadow:none}
+.off{position:fixed;z-index:4;left:24px;right:96px;bottom:92px;max-width:360px;background:var(--deep);color:#fff;border-radius:12px;text-align:left}
+body:has(.off:not([hidden])) #toast{bottom:160px}
+/* 내 여행, 로그인 */
+.sheet{position:relative;background:var(--fill);border-radius:28px 28px 0 0;margin-top:-28px;padding-block:26px 120px;min-height:46dvh}
+.home .sheet h2{margin-bottom:14px;font-size:22px}
+.cta{margin-top:20px;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:14px;background:rgb(4 38 96/.62);color:#fff;font-weight:600}
+.me-b{position:absolute;right:24px;top:22px;border-radius:50%;box-shadow:0 0 0 2px #fff}
+.trip{display:block;padding:0;overflow:hidden;border-radius:22px;box-shadow:0 6px 20px rgb(18 52 104/.12)}
+.trip .pic{position:relative;display:block;height:158px;background:var(--sky);overflow:hidden;isolation:isolate}
+.trip .chip{position:absolute;left:14px;top:14px;padding:5px 12px;border-radius:99px;background:#fff;color:#0850bd;font-weight:700;font-size:14px}
+.trip .tx{display:block;padding:14px 18px 16px}
+.gate{display:block;place-items:stretch;min-height:0;padding:0}.gate .head{padding:46px 0 0;height:min(44dvh,380px);min-height:300px}.gate .head h1{font-size:30px;margin:0}
+.gate .wrap{max-width:460px;text-align:left}.gate .when{justify-content:flex-start}.gate .card{margin:0}.gate .sheet{background:#fff;min-height:56dvh;padding-block:28px 40px}body:has(.gate){background:#fff}
+/* 채팅 */
+.c-list{background:var(--fill)}.bb{background:#fff}.me .bb{background:var(--blue)}.c-day span{background:#dfe8f3}.bb.gone{border-color:#b8c5d6}
+.pl{background:#fff;color:var(--ink);box-shadow:var(--card)}.pl .two button{background:#e3eefd;color:#0850bd}
+.c-in{background:#fff}.c-in .ib{background:#e3eefd;color:#0850bd}.c-in .go{background:var(--blue);color:#fff}.c-new{background:var(--blue)}
+.rx button[aria-pressed=true]{background:#e3eefd;border-color:#8dbcf8;color:#0850bd}.emo button[aria-pressed=true]{background:#cfe2fd}
+.mt b{color:#c25400}.c-top .cap{box-shadow:none}
+@media(max-width:600px){.slot .li{padding:14px;gap:12px}.slot .li .ro{width:44px;height:44px}.slot .ft{margin:10px 0 -4px -56px}}
+@media(min-width:1000px){
+body:has(.app){background:#d5e3f5}
+.app{background:var(--fill)}
+.app .nav{background:#fff}.app .nav button{color:#566174}.app .nav button[aria-current=page]{background:#e3eefd;color:#0850bd}.app .nav .wrap{padding-top:28px}
+.app .head{margin:20px 20px 0;border-radius:24px;padding:20px 0 24px;background:var(--sky)}.app .head .stack .av{box-shadow:0 0 0 2px #fff}
+.app .head .wrap{padding-inline:24px}.app .body{padding-inline:28px;padding-top:24px}.head.mini~.body{margin-top:0}.quick{display:none}
+.app aside{background:#fff;border:0}
+.cal button{background:#e3eefd;color:#0850bd}.stat div:first-child b{color:var(--blue)}
+aside .lg{box-shadow:none;background:none}
+.home .wrap{max-width:1040px}.trips{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}.home .fab{right:calc(50vw - 496px)}
+.gate{display:grid;grid-template-columns:1.15fr 1fr;min-height:100dvh}.gate .head{height:auto;padding-top:14vh}.gate .head .wrap{max-width:none;padding-inline:9%}.gate .head h1{font-size:46px}.gate .sheet{margin:0;border-radius:0;display:grid;align-items:center}
+}
+@media(min-width:1000px) and (max-width:1100px){.home .fab{right:32px}}
+
+/* AI 추천, 전화 */
+.ai-b{flex:none;min-height:44px;padding:0 16px;border-radius:14px;background:linear-gradient(120deg,#0a66e8,#6a4df5);color:#fff;font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:6px}
+.seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:#e6edf6}.seg button{flex:1;min-height:44px;border-radius:11px;text-align:center;font-weight:600;color:var(--sub)}.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgb(18 52 104/.14)}
+.ai-r{display:grid;gap:8px;margin-top:18px}.ai-r label{display:flex;gap:12px;padding:14px;border:1px solid var(--line);border-radius:16px;cursor:pointer}.ai-r label:has(:checked){background:#eaf3ff;border-color:#8dbcf8}
+.ai-r p{font-size:14px;color:#374357}.ai-r .tag{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:7px;background:var(--bg);color:var(--fg);font-size:12px;font-weight:600}
+.ai-r a{display:inline-flex;align-items:center;gap:4px;min-height:36px;font-size:14px;font-weight:600;color:#0850bd}
+.li p a{position:relative;z-index:1;color:#0850bd;text-decoration:underline;text-underline-offset:3px}
+.li .ln .tel,.li.tone .ln .tel{color:#0850bd;font-weight:600}
+.bb{cursor:pointer}.bb.gone{cursor:default}.pl .two a{min-height:40px;border-radius:12px;background:#e3eefd;color:#0850bd;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:4px}
+.pl .two>:only-child,.pl .two>:nth-child(3){grid-column:1/-1}
+.del{width:100%;min-height:52px;margin-top:8px;background:#fdecec;color:#c01f1f}
+.sm{color:var(--sub)}
+</style>
+</head>
+<body>
+<div id="demo"></div>
+<div id="app"><p class="empty">불러오는 중</p></div>
+<div id="toast" popover="manual" role="status"></div>
+
+<script>
+// 키는 여기 말고 config.js 파일에 넣으세요. config.js가 없거나 비어 있으면 체험판으로 열립니다.
+var CONFIG = { SUPABASE_URL: "", SUPABASE_KEY: "", SOCIAL: [], AI: false };
+</script>
+<script src="config.js"></script>
+<script>
+{
+/* ───────── 공통 ───────── */
+const $ = (s, el = document) => el.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COLORS = ['#c4161c','#0a5bd3','#1f7a3d','#8a3ab9','#c2500a','#00707a','#b3246b','#4a4fc4','#6b5b00','#455a64'];
+const color = n => COLORS[Math.abs(n | 0) % COLORS.length];
+const ROLE = { owner: '방장', admin: '관리자', editor: '편집자', viewer: '뷰어' };
+const ROLE_DESC = {
+  admin: '일정과 여행 정보를 고치고, 멤버를 초대하고, 편집자와 뷰어를 관리해요.',
+  editor: '일정, 할 일, 장소, 예산을 함께 작성해요. 초대와 권한 변경은 못 해요.',
+  viewer: '모든 내용을 볼 수만 있어요.' };
+const PERMS = { schedule: '일정 편집', todo: '할 일 편집', stay: '숙소·교통 편집', place: '음식·맛집·장소 편집', budget_view: '예산 보기', budget_edit: '예산 수정', packing: '준비물 편집', memo: '메모·링크 편집' };
+const defaults = r => Object.fromEntries(Object.keys(PERMS).map(k => [k, r !== 'viewer' || k === 'budget_view']));
+
+const KINDS = {
+  schedule: { tab: '일정', add: '일정 추가', name: '일정', f: [['title','무엇을 하나요?'],['cat','종류',['관광','식사','이동','숙소','쇼핑','기타']],['date','날짜','date'],['time','시작','time'],['end','끝','time'],['place','장소'],['tel','전화번호','tel'],['link','링크','url'],['note','메모','area']] },
+  todo: { tab: '할 일', add: '할 일 추가', name: '할 일', f: [['title','할 일'],['who','담당','member'],['due','언제까지','date'],['note','메모','area']] },
+  place: { tab: '장소', add: '장소 추가', name: '장소', f: [['title','이름'],['cat','종류',['맛집','카페','관광지','쇼핑','기타']],['place','주소 또는 동네'],['tel','전화번호','tel'],['link','링크','url'],['note','메모','area']] },
+  stay: { tab: '숙소·교통', add: '숙소·교통 추가', name: '숙소·교통', f: [['title','이름'],['cat','종류',['숙소','항공','기차','버스','렌터카','기타']],['date','시작 날짜','date'],['time','시작 시간','time'],['date2','끝 날짜','date'],['end','끝 시간','time'],['place','위치'],['tel','전화번호','tel'],['link','예약 링크','url'],['note','메모','area']] },
+  budget: { tab: '예산', add: '비용 추가', name: '비용', f: [['title','어디에 쓰나요?'],['amount','금액(원)','money'],['cat','종류',['교통','숙소','식비','관광','쇼핑','기타']],['who','결제한 사람','member'],['date','날짜','date'],['note','메모','area']] },
+  packing: { tab: '준비물', add: '준비물 추가', name: '준비물', f: [['title','준비물'],['who','챙길 사람','member'],['note','메모','area']] },
+  memo: { tab: '메모', add: '메모 추가', name: '메모', f: [['title','제목'],['note','내용','area'],['link','링크','url']] }
+};
+const GROUPS = [['일정', 'cal', ['schedule']], ['장소', 'pin', ['place', 'stay']], ['할 일', 'list', ['todo', 'packing']], ['예산', 'wal', ['budget']], ['채팅', 'chat', ['chat']], ['더보기', 'more', ['memo', 'members', 'log']]];
+const TABS = [...Object.entries(KINDS).map(([k, v]) => [k, v.tab]), ['chat', '채팅'], ['members', '멤버'], ['log', '기록']];
+
+const pad = n => String(n).padStart(2, '0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const day = s => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; };
+const plus = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const WD = '일월화수목금토';
+const fd = s => { const d = day(s); return d ? `${d.getMonth() + 1}월 ${d.getDate()}일(${WD[d.getDay()]})` : ''; };
+const span = t => [fd(t.start), t.end && t.end !== t.start ? fd(t.end) : ''].filter(Boolean).join(' – ');
+const tripDays = t => { const a = day(t.start), b = day(t.end) || a, o = []; for (let d = a; d && d <= b && o.length < 60; d = plus(d, 1)) o.push(iso(d)); return o; };
+const dday = t => { const a = day(t.start), b = day(t.end) || a, n = day(iso(new Date())); if (!a) return '미정'; const x = Math.round((a - n) / 864e5); return x > 0 ? 'D-' + x : b >= n ? '여행 중' : '다녀옴'; };
+const won = n => (Number(n) || 0).toLocaleString('ko-KR') + '원';
+const ago = s => { const d = new Date(s), m = (Date.now() - d) / 6e4; return m < 1 ? '방금' : m < 60 ? `${m | 0}분 전` : m < 1440 ? `${m / 60 | 0}시간 전` : `${d.getMonth() + 1}월 ${d.getDate()}일 ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const url = s => { try { const u = new URL(/^https?:\/\//i.test(s) ? s : 'https://' + s); return /^https?:$/.test(u.protocol) ? u.href : ''; } catch { return ''; } };
+const av = (m, s) => `<span class="av" style="--c:${color(m.color)}${s ? `;--s:${s}px` : ''}" title="${esc(m.nickname)}">${/^data:image\//.test(m.avatar || '') ? `<img alt="" src="${esc(m.avatar)}">` : esc((m.nickname || '?').slice(0, 1))}</span>`;
+const ic = (n, z = 22) => `<svg width="${z}" height="${z}" viewBox="0 0 24 24" aria-hidden="true">${{ ai: '<path d="M11 4c.800 4.500 2.500 6.200 7 7-4.500.800-6.200 2.500-7 7-.800-4.500-2.500-6.200-7-7 4.500-.800 6.200-2.500 7-7zM18.500 15.500c.300 1.900 1.100 2.700 3 3-1.900.300-2.700 1.100-3 3-.300-1.900-1.100-2.700-3-3 1.900-.300 2.700-1.100 3-3z"/>', tel: '<path d="M8.500 4H6a2 2 0 0 0-2 2.200C4.700 13.500 10.500 19.300 17.800 20a2 2 0 0 0 2.200-2v-2.500l-4-1.800-1.800 2a12 12 0 0 1-5.900-5.900l2-1.800z"/>', trash: '<path d="M5 7h14M10 7V4.500h4V7M7 7l.800 12.500h8.400L17 7M10.500 11v5M13.500 11v5"/>', dots: '<path stroke-width="3.200" d="M5.500 12h.010M12 12h.010M18.500 12h.010"/>', chat: '<path d="M20.500 11.500c0 4-3.800 7-8.500 7-1.100 0-2.200-.200-3.200-.500L4.500 20l1-3.700a6.500 6.500 0 0 1-2-4.800c0-4 3.800-7 8.500-7s8.500 3 8.500 7z"/>', smile: '<circle cx="12" cy="12" r="8.500"/><path d="M8.500 14c.800 1.300 2 2 3.500 2s2.700-.700 3.500-2M9 9.800h.010M15 9.800h.010"/>', send: '<path d="M12 19V5M6 11l6-6 6 6"/>', img: '<rect x="3.500" y="4.500" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.600"/><path d="m4 17 5-4 3.500 3 3-2.500 4.500 3.500"/>', cal: '<rect x="4" y="5.500" width="16" height="15" rx="3"/><path d="M4 11h16M8.500 3v4M15.500 3v4"/>', list: '<path d="m4 7 1.500 1.500L8.500 5.500M4 16l1.500 1.500 3-3M12 7h8M12 16h8"/>', wal: '<rect x="3.500" y="6" width="17" height="13.500" rx="3"/><path d="M20.500 11H16a2 2 0 0 0 0 4h4.500"/>', more: '<rect x="4" y="4" width="6.500" height="6.500" rx="2"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="2"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="2"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="2"/>', bed: '<path d="M3.500 19v-6.500a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2V19M3.500 16h17M6 10.500V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3.500"/>', bag: '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M4 13h16"/>', note: '<path d="M6 4h8l4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 12h6M8 16h4"/>', team: '<circle cx="9" cy="8.500" r="3.500"/><path d="M3 19.500c.500-3.500 3-5 6-5s5.500 1.500 6 5M15.500 5.300a3.500 3.500 0 0 1 0 6.400M17.500 15c2 .700 3.200 2.200 3.500 4.500"/>', time: '<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>', eat: '<path d="M7 3.500v17M4 3.500V8a3 3 0 0 0 6 0V3.500M17 20.500v-7h-2.500V8c0-2.500 1-4.500 2.500-4.500z"/>', cup: '<path d="M5 9h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 10.500h1.500a2.500 2.500 0 0 1 0 5H16M8.500 3.500V6M12.500 3.500V6"/>', cam: '<path d="M4 9.500a2 2 0 0 1 2-2h2L9.500 5h5L16 7.500h2a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3"/>', shop: '<path d="M5.500 8h13l1 12h-15zM9 10V7a3 3 0 0 1 6 0v3"/>', air: '<path d="m21 3-8 18-3-8-8-3z"/>', bus: '<rect x="5" y="4" width="14" height="14" rx="3"/><path d="M5 12h14M8 18v2M16 18v2M8.500 15h.010M15.500 15h.010"/>', car: '<path d="M4 17v-4.500L6 7.500A2 2 0 0 1 7.900 6h8.200A2 2 0 0 1 18 7.500l2 5V17zM4 12.500h16M6.500 17v2M17.500 17v2"/>', back: '<path d="m15 5-7 7 7 7"/>', plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="m6 6 12 12M18 6 6 18"/>', down: '<path d="m6 9 6 6 6-6"/>', set: '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/>', pin: '<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.800 7 11 7 11z"/><circle cx="12" cy="10" r="2.500"/>', link: '<path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/>' }[n]}</svg>`;
+const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
+
+let toastT;
+function toast(msg, label, fn) {
+  const t = $('#toast'); t.textContent = msg;
+  if (label) { const b = document.createElement('button'); b.textContent = label; b.onclick = () => { t.hidePopover(); fn(); }; t.append(b); }
+  try { t.hidePopover(); } catch {} t.showPopover();
+  clearTimeout(toastT); toastT = setTimeout(() => { try { t.hidePopover(); } catch {} }, label ? 6000 : 3200);
+}
+
+/* ───────── 체험판용 가짜 서버(브라우저 메모리) ───────── */
+function demoApi() {
+  let n = 1; const id = () => 'd' + n++, now = () => new Date().toISOString(), copy = x => JSON.parse(JSON.stringify(x));
+  const cbs = new Set, ping = () => setTimeout(() => cbs.forEach(f => f()), 30);
+  const names = ['김철수', '박영희', '이민수', '최서연', '정하늘', '한도윤', '오지우', '윤소라', '강하준'];
+  const users = names.map((nickname, i) => ({ id: 'u' + i, nickname, color: i, avatar: null, email: `friend${i}@example.com` }));
+  let me = users[0]; const trips = [];
+  const err = m => { throw new Error(m); }, find = t => trips.find(x => x.id === t), mem = (t, u = me.id) => t?.members.find(m => m.id === u);
+  const eff = m => m.role === 'owner' ? defaults('owner') : { ...defaults(m.role), ...m.over };
+  const need = (t, ...r) => { const m = mem(t); if (!m) err('참여 중인 여행이 아니에요'); if (!r.includes(m.role)) err('이 작업을 할 권한이 없어요'); return m.role; };
+  const can = (t, k) => { const m = mem(t); if (!m) err('참여 중인 여행이 아니에요'); const p = eff(m); if (!(k === 'budget' ? p.budget_view && p.budget_edit : p[k])) err('이 항목을 편집할 권한이 없어요'); };
+  const LB = { schedule: '일정을', todo: '할 일을', place: '장소를', stay: '숙소·교통 정보를', budget: '예산을', packing: '준비물을', memo: '메모를' };
+  const log = (t, kind, text, target = '', u = me) => { t.logs.unshift({ id: n++, actor_name: u.nickname, color: u.color, kind, text, target, created_at: now() }); ping(); };
+  const user = u => users.find(x => x.id === u), item = i => { for (const t of trips) { const x = t.items.find(y => y.id === i); if (x) return [t, x]; } return []; };
+  const same = (a, b) => (a ?? null) === (b ?? null);
+  const clash = (cur, p, b) => Object.keys(p).filter(k => !same(cur[k], b[k]) && !same(cur[k], p[k]));
+  const join = (t, u, role) => { t.members.push({ id: u, role, over: {}, joined_at: now() }); t.requests = t.requests.filter(r => r.id !== u); };
+  const files = {}, msg = i => { for (const t of trips) { const m = t.chat.find(x => x.id === i); if (m) return [t, m]; } return []; };
+  const say = (t, d, u = me) => { const m = { id: n++, user_id: u.id, body: null, image: null, place: null, deleted: false, reactions: [], created_at: now(), ...d }; t.chat.push(m); t.reads[u.id] = m.id; ping(); return m; };
+  const F = {
+    get_chat: a => { const t = find(a.p_trip); if (!mem(t)) return null; let l = t.chat.filter(m => (!a.p_from || m.id >= a.p_from) && (!a.p_before || m.id < a.p_before)); if (!a.p_from) l = l.slice(-50); const mine = t.reads[me.id] || 0;
+      return { messages: l.map(m => ({ ...m, nickname: user(m.user_id).nickname, color: user(m.user_id).color })), more: !!l.length && t.chat[0].id < l[0].id, reads: t.reads, unread: t.chat.filter(m => m.id > mine && m.user_id !== me.id && !m.deleted).length }; },
+    send_message: a => { const t = find(a.p_trip); if (!mem(t)) err('참여 중인 여행이 아니에요'); return say(t, { key: a.p_key, body: a.p_body, image: a.p_image, place: a.p_place }).id; },
+    react_message: a => { const [, m] = msg(a.p_message); let r = m.reactions.find(x => x.emoji === a.p_emoji); if (!r) m.reactions.push(r = { emoji: a.p_emoji, users: [] }); r.users = r.users.includes(me.id) ? r.users.filter(x => x !== me.id) : [...r.users, me.id]; m.reactions = m.reactions.filter(x => x.users.length); ping(); },
+    delete_message: a => { const [t, m] = msg(a.p_message); if (m.user_id !== me.id && !['owner', 'admin'].includes(mem(t).role)) err('내 메시지만 삭제할 수 있어요'); Object.assign(m, { deleted: true, body: null, image: null, place: null, reactions: [] }); ping(); },
+    read_chat: a => { const t = find(a.p_trip); if ((t.reads[me.id] || 0) < a.p_id) { t.reads[me.id] = a.p_id; ping(); } },
+    me: () => me && { ...me }, save_profile: a => (me.nickname = a.p_nickname, me.avatar = a.p_avatar, ping(), { ...me }),
+    my_trips: () => trips.filter(t => mem(t)).map(t => ({ id: t.id, data: t.data, role: mem(t).role, count: t.members.length })),
+    create_trip: ({ p_data }) => { const t = { id: id(), data: p_data, updated_at: now(), by: me.nickname, members: [{ id: me.id, role: 'owner', over: {}, joined_at: now() }], items: [], logs: [], emails: [], requests: [], chat: [], reads: {}, link: { token: 'demo' + id(), enabled: false, expires_at: null, max_uses: 10, used: 0, role: 'viewer', approval: true } }; trips.push(t); log(t, 'trip', '여행을 만들었습니다', p_data.title); return t.id; },
+    get_trip: ({ p_trip }) => { const t = find(p_trip), m = mem(t); if (!m) return null; const p = eff(m), mg = ['owner', 'admin'].includes(m.role), b = p.budget_view;
+      return { trip: { id: t.id, data: t.data, updated_at: t.updated_at, by: t.by }, role: m.role, perms: p,
+        members: t.members.map(x => { const e = eff(x), d = defaults(x.role); return { ...user(x.id), role: x.role, perms: e, custom: Object.keys(d).some(k => d[k] !== e[k]), joined_at: x.joined_at }; }).sort((a, b) => Object.keys(ROLE).indexOf(a.role) - Object.keys(ROLE).indexOf(b.role)),
+        items: t.items.filter(i => b || i.kind !== 'budget'), logs: t.logs.filter(i => b || i.kind !== 'budget').slice(0, 200), link: mg ? t.link : null, emails: mg ? t.emails : null, requests: mg ? t.requests : null }; },
+    update_trip: a => { const t = find(a.p_trip); need(t, 'owner', 'admin'); const c = clash(t.data, a.p_patch, a.p_base); if (c.length) return { status: 'conflict', data: t.data, fields: c }; Object.assign(t.data, a.p_patch); t.updated_at = now(); t.by = me.nickname; log(t, 'trip', '여행 정보를 수정했습니다', t.data.title); return { status: 'ok' }; },
+    delete_trip: a => { const t = find(a.p_trip); need(t, 'owner'); if (a.p_confirm.trim() !== t.data.title.trim()) err('여행 이름이 일치하지 않아요'); trips.splice(trips.indexOf(t), 1); ping(); },
+    transfer_trip: a => { const t = find(a.p_trip); need(t, 'owner'); if (a.p_confirm.trim() !== t.data.title.trim()) err('여행 이름이 일치하지 않아요'); Object.assign(mem(t), { role: 'admin', over: {} }); Object.assign(mem(t, a.p_user), { role: 'owner', over: {} }); log(t, 'member', '방장을 넘겼습니다', user(a.p_user).nickname); },
+    add_item: a => { const t = find(a.p_trip); can(t, a.p_kind); const i = { id: id(), kind: a.p_kind, data: a.p_data, version: 1, updated_at: now(), by: me.nickname, color: me.color }; t.items.push(i); log(t, i.kind, '새로운 ' + LB[i.kind] + ' 추가했습니다', i.data.title); return i.id; },
+    save_item: a => { const [t, i] = item(a.p_item); if (!i) return { status: 'gone' }; can(t, i.kind); const c = clash(i.data, a.p_patch, a.p_base); if (c.length) return { status: 'conflict', data: i.data, fields: c, by: i.by }; Object.assign(i.data, a.p_patch); i.version++; i.updated_at = now(); i.by = me.nickname; i.color = me.color; const only = Object.keys(a.p_patch).join() === 'done'; log(t, i.kind, LB[i.kind] + (only ? a.p_patch.done ? ' 완료했습니다' : ' 다시 미완료로 바꿨습니다' : ' 수정했습니다'), i.data.title); return { status: 'ok' }; },
+    delete_item: a => { const [t, i] = item(a.p_item); if (!i) return { status: 'ok' }; can(t, i.kind); if (i.version !== a.p_version) return { status: 'changed', by: i.by }; t.items.splice(t.items.indexOf(i), 1); log(t, i.kind, LB[i.kind] + ' 삭제했습니다', i.data.title); return { status: 'ok' }; },
+    set_member: a => { const t = find(a.p_trip), r = need(t, 'owner', 'admin'), m = mem(t, a.p_user), old = m.role; if (old === 'owner') err('방장 권한은 바꿀 수 없어요'); if (r === 'admin' && (old === 'admin' || a.p_role === 'admin')) err('관리자 지정과 변경은 방장만 할 수 있어요'); m.role = a.p_role; if (r === 'owner') { const d = defaults(a.p_role); m.over = Object.fromEntries(Object.entries(a.p_perms || {}).filter(([k, v]) => d[k] !== v)); } log(t, 'member', old !== m.role ? `멤버 권한을 ${ROLE[m.role]}로 변경했습니다` : '세부 권한을 변경했습니다', user(m.id).nickname); },
+    remove_member: a => { const t = find(a.p_trip); need(t, 'owner'); t.members = t.members.filter(m => m.id !== a.p_user); log(t, 'member', '멤버를 내보냈습니다', user(a.p_user).nickname); },
+    leave_trip: a => { const t = find(a.p_trip); if (mem(t).role === 'owner') err('방장을 다른 멤버에게 넘긴 뒤에 나갈 수 있어요'); log(t, 'member', '여행에서 나갔습니다'); t.members = t.members.filter(m => m.id !== me.id); },
+    save_link: a => { const t = find(a.p_trip), r = need(t, 'owner', 'admin'); if (r !== 'owner' && t.link.approval && !a.p_approval) err('참여 승인은 방장만 끌 수 있어요'); const was = t.link.enabled; Object.assign(t.link, { enabled: a.p_enabled, expires_at: a.p_expires, max_uses: a.p_max, role: a.p_role, approval: a.p_approval }); log(t, 'member', was === a.p_enabled ? '초대 링크 설정을 변경했습니다' : a.p_enabled ? '초대 링크를 켰습니다' : '초대 링크를 껐습니다'); },
+    rotate_link: a => { const t = find(a.p_trip); need(t, 'owner', 'admin'); t.link.token = 'demo' + id(); t.link.used = 0; log(t, 'member', '기존 초대 링크를 폐기하고 새로 만들었습니다'); },
+    email_invite: a => { const t = find(a.p_trip); need(t, 'owner', 'admin'); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(a.p_email)) err('이메일 주소를 확인해 주세요'); const e = { id: id(), email: a.p_email, role: a.p_role, token: 'mail' + id(), expires_at: plus(new Date(), 7).toISOString() }; t.emails = t.emails.filter(x => x.email !== e.email).concat(e); log(t, 'member', '새로운 멤버를 초대했습니다'); return e.token; },
+    cancel_email_invite: a => { for (const t of trips) t.emails = t.emails.filter(e => e.id !== a.p_id); ping(); },
+    peek_invite: a => { const t = trips.find(t => t.link.token === a.p_token); if (!t) return { status: 'none' }; const l = t.link; let st = !l.enabled ? 'off' : l.expires_at && new Date(l.expires_at) < new Date ? 'expired' : l.used >= l.max_uses ? 'full' : 'ok'; if (mem(t)) st = 'joined'; else if (t.requests.some(r => r.id === me.id)) st = 'pending'; return { status: st, trip_id: t.id, data: t.data, role: l.role, approval: l.approval, owner: user(t.members.find(m => m.role === 'owner').id).nickname, count: t.members.length }; },
+    join_trip: a => { const t = trips.find(t => t.link.token === a.p_token), l = t?.link; if (!l) err('더 이상 쓸 수 없는 초대 링크예요'); if (mem(t)) return { status: 'joined', trip_id: t.id }; if (!l.enabled) err('방장이 꺼 둔 초대 링크예요'); if (l.approval) { t.requests.push({ ...me, role: l.role }); ping(); return { status: 'pending' }; } join(t, me.id, l.role); l.used++; log(t, 'member', '여행에 참여했습니다'); return { status: 'joined', trip_id: t.id }; },
+    answer_request: a => { const t = find(a.p_trip); need(t, 'owner', 'admin'); const r = t.requests.find(x => x.id === a.p_user); if (!r) return; t.requests = t.requests.filter(x => x !== r); if (a.p_accept) { join(t, r.id, r.role); t.link.used++; log(t, 'member', '참여 요청을 수락했습니다', r.nickname); } ping(); }
+  };
+  // 예시 여행
+  const d0 = plus(new Date(), 45), D = k => iso(plus(d0, k)), tid = F.create_trip({ p_data: { title: '제주 애월 3박 4일', dest: '제주 애월', start: D(0), end: D(3) } }), T = find(tid);
+  T.link.enabled = true;
+  [[1, 'admin'], [2, 'editor'], [3, 'editor'], [4, 'editor'], [5, 'viewer'], [6, 'editor', { budget_view: false, budget_edit: false }], [7, 'viewer', { todo: true }]].forEach(([u, r, o]) => { join(T, 'u' + u, r); if (o) mem(T, 'u' + u).over = o; });
+  const add = (u, k, d) => { me = users[u]; F.add_item({ p_trip: tid, p_kind: k, p_data: d }); };
+  add(0, 'schedule', { title: '제주공항 도착', cat: '이동', date: D(0), time: '12:30', place: '제주국제공항', note: '1층 3번 게이트 앞에서 모이기' });
+  add(1, 'schedule', { title: '렌터카 두 대 받기', cat: '이동', date: D(0), time: '13:20', end: '14:00', place: '제주공항 렌터카 하우스' });
+  add(2, 'schedule', { title: '고기국수로 늦은 점심', cat: '식사', date: D(0), time: '14:30', place: '제주시 연동' });
+  add(3, 'schedule', { title: '애월 해안도로 드라이브', cat: '관광', date: D(0), time: '16:30', end: '18:00', place: '애월해안도로' });
+  add(4, 'schedule', { title: '숙소 체크인, 바비큐', cat: '숙소', date: D(0), time: '18:30', place: '애월읍', note: '숯은 숙소에서 구매 가능' });
+  add(2, 'schedule', { title: '새별오름 산책', cat: '관광', date: D(1), time: '12:00', end: '13:30', place: '새별오름' });
+  add(1, 'schedule', { title: '협재해수욕장', cat: '관광', date: D(1), time: '15:00', place: '협재해수욕장' });
+  add(0, 'schedule', { title: '동문시장에서 장보기', cat: '쇼핑', date: D(2), time: '13:00', place: '제주동문시장' });
+  add(3, 'todo', { title: '단체 항공권 예약', who: '최서연', done: true }); add(2, 'todo', { title: '바비큐 재료 목록 만들기', who: '이민수', due: D(-7) }); add(0, 'todo', { title: '보드게임 챙길 사람 정하기' });
+  add(2, 'place', { title: '애월 고깃집', cat: '맛집', place: '애월읍', note: '8명이면 예약 필요' }); add(3, 'place', { title: '바다 보이는 카페', cat: '카페', place: '애월 한담해변' }); add(1, 'place', { title: '새별오름', cat: '관광지', place: '애월읍 봉성리' });
+  add(3, 'stay', { title: '김포 → 제주', cat: '항공', date: D(0), time: '11:15', end: '12:25', date2: D(0) }); add(0, 'stay', { title: '애월 독채 펜션', cat: '숙소', date: D(0), time: '16:00', date2: D(3), end: '11:00', place: '애월읍', tel: '010-0000-0000', note: '방 4개, 주차 3대' });
+  add(0, 'budget', { title: '독채 펜션 3박', amount: 960000, cat: '숙소', who: '김철수', done: true }); add(3, 'budget', { title: '왕복 항공권 8명', amount: 1040000, cat: '교통', who: '최서연', done: true }); add(1, 'budget', { title: '렌터카 두 대', amount: 380000, cat: '교통', who: '박영희' }); add(2, 'budget', { title: '바비큐와 식비', amount: 640000, cat: '식비' });
+  add(4, 'packing', { title: '블루투스 스피커', who: '정하늘', done: true }); add(2, 'packing', { title: '멀티탭', who: '이민수' }); add(1, 'packing', { title: '상비약' });
+  add(1, 'memo', { title: '모이는 시간은 매일 낮 12시', note: '전날 늦게 자니까 오전 일정은 비워 두기' });
+  T.logs.forEach((l, i) => l.created_at = new Date(Date.now() - (i + 2) * 47 * 6e4).toISOString()); T.items.forEach((x, i) => x.updated_at = new Date(Date.now() - (T.items.length - i) * 61 * 6e4).toISOString());
+  files.sea = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#5b7fc7"/><stop offset=".6" stop-color="#f7b48e"/><stop offset="1" stop-color="#ffd9a8"/></linearGradient><linearGradient id="w" x2="0" y2="1"><stop stop-color="#e8a27f"/><stop offset=".4" stop-color="#4c78a8"/><stop offset="1" stop-color="#1f4a75"/></linearGradient></defs><path fill="url(#s)" d="M0 0h800v320H0z"/><circle cx="520" cy="262" r="46" fill="#fff1d6"/><path fill="#5d5f86" d="M0 320c60-10 110-70 190-74 70-4 110 60 190 74z"/><path fill="url(#w)" d="M0 318h800v242H0z"/><path stroke="#ffe3bf" stroke-width="7" stroke-linecap="round" opacity=".75" d="M478 345h86M450 372h132M490 400h70M462 430h110"/><path fill="#22283d" d="M0 560V470c90-26 160 20 250 34 90 14 130 26 180 56z"/></svg>');
+  [[1, { body: '항공권이랑 렌터카 정리해서 올려놨어! 확인해 줘' }], [2, { body: '오 고생했어' }], [3, { image: { path: 'sea', w: 800, h: 560 } }], [3, { body: '작년에 애월에서 본 노을. 이번에도 꼭 보자' }], [4, { place: { name: '애월 한담해변', cat: '관광지' } }], [4, { body: '여기 산책로 좋대' }], [6, { body: '첫날 저녁 전에 가면 딱이겠다' }]].forEach(([u, d], i) => say(T, { created_at: new Date(Date.now() - (40 - i * 4) * 6e4).toISOString(), ...d }, users[u]));
+  T.chat[2].reactions = [{ emoji: '❤️', users: ['u1', 'u2', 'u6'] }, { emoji: '😮', users: ['u4'] }]; T.chat[4].reactions = [{ emoji: '👍', users: ['u3'] }];
+  T.reads.u0 = T.chat[4].id; [1, 2, 3, 4].forEach(u => T.reads['u' + u] = T.chat[6].id);
+  me = users[0];
+  const asUser = (u, fn) => { const o = me; me = users[u]; try { return fn(); } finally { me = o; } };
+  return { demo: true, users, get me() { return me; }, tid, token: () => T.link.token,
+    rpc: async (f, a = {}) => copy(F[f](a) ?? null), watch: (_, cb) => (cbs.add(cb), () => cbs.delete(cb)), ready: async () => {}, session: () => me,
+    as: u => { me = users.find(x => x.id === u); },
+    ai: async o => { await new Promise(r => setTimeout(r, 900)); const has = new Set(find(o.trip).items.map(i => i.data.title));
+      return (o.kind === 'todo' ? [['렌터카 운전자 등록하기', '두 대니까 운전할 사람 두 명 이상 정하기', D(-14)], ['고깃집 8명 자리 예약', '저녁 시간은 단체석이 빨리 차요', D(-10)], ['바비큐 숯과 그릴 사용 문의', '숙소에 추가 요금이 있는지 확인', D(-5)], ['공항에서 만날 사람 나누기', '비행기 시간이 다르면 도착 순서대로', D(-3)]].map(([title, note, due]) => ({ title, note, due }))
+        : [['곽지해수욕장', '관광지', '제주 곽지해수욕장', '해안도로 드라이브 중에 들르기 좋아요'], ['한림공원', '관광지', '제주 한림공원', '협재해수욕장과 가까워요'], ['애월항', '관광지', '제주 애월항', '첫날 숙소 가는 길에 산책하기 좋아요'], ['제주시 민속오일시장', '쇼핑', '제주시 민속오일시장', '장날이 맞으면 장보기 후보']].map(([title, cat, place, note]) => ({ title, cat, place, note }))).filter(i => !has.has(i.title)); },
+    upload: async (path, blob) => { files[path] = await new Promise(r => { const f = new FileReader; f.onload = () => r(f.result); f.readAsDataURL(blob); }); }, imageUrl: async p => files[p], removeImage: async () => {},
+    friend: i => { const t = find(tid); if (!t) return; const u = me.id === 'u2' ? 1 : 2; if (!mem(t, 'u' + u)) return;
+      if (S.tab === 'chat' && !i) { const l = t.chat.at(-1), w = ['좋아 그렇게 하자', '나 그날 카메라 가져갈게', '다들 몇 시에 모여?', '숙소 가는 길에 장 보면 되겠다']; if (l?.user_id === me.id && !l.reactions.length) return asUser(u, () => F.react_message({ p_message: l.id, p_emoji: '👍' })); return void say(t, { body: w[n % w.length] }, users[u]); }
+      try { asUser(u, () => { if (i) { const [, x] = item(i); return F.save_item({ p_item: i, p_patch: { title: x.data.title + ' (변경)' }, p_base: { title: x.data.title } }); }
+        const pool = [['schedule', { title: '노을 보러 이호테우', cat: '관광', date: D(0), time: '17:40', place: '이호테우해변' }], ['place', { title: '당근 주스 가게', cat: '카페', place: '구좌읍' }], ['packing', { title: '일회용 카메라' }], ['todo', { title: '펜션에 바비큐 인원 알리기' }]];
+        const k = pool.find(([k]) => k === S.tab) || pool[0]; F.add_item({ p_trip: tid, p_kind: k[0], p_data: { ...k[1] } }); }); } catch (e) { toast(e.message); } } };
+}
+
+/* ───────── 실제 서버(Supabase) ───────── */
+function realApi() {
+  let sb, ses = null, up = false;
+  const KO = [[/invalid login/i, '이메일이나 비밀번호가 맞지 않아요'], [/already registered/i, '이미 가입한 이메일이에요. 로그인해 주세요'], [/not confirmed/i, '메일함에서 가입 확인 링크를 먼저 눌러 주세요'], [/password should/i, '비밀번호를 더 길게 만들어 주세요(8자 이상)'], [/rate limit|security purposes/i, '요청이 많아요. 잠시 뒤 다시 시도해 주세요'], [/not authorized|sending/i, '확인 메일을 보내지 못했어요. 운영자에게 메일 설정을 확인해 달라고 해 주세요'], [/fetch|network/i, '인터넷 연결을 확인해 주세요'], [/could not find the function/i, 'DB 설정이 아직이에요. Supabase에서 SQL 파일을 실행해 주세요']];
+  const ko = e => new Error((KO.find(([r]) => r.test(e.message)) || [])[1] || (/[가-힣]/.test(e.message) ? e.message : '처리하지 못했어요. 잠시 뒤 다시 시도해 주세요'));
+  const go = async p => { const { data, error } = await p; if (error) { console.warn(error); throw ko(error); } return data; };
+  const back = () => location.origin + location.pathname;
+  return {
+    session: () => ses,
+    async ready(onAuth) {
+      await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js'; s.integrity = 'sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ'; s.crossOrigin = 'anonymous'; s.onload = ok; s.onerror = () => no(new Error('인터넷 연결을 확인하고 새로고침해 주세요')); document.head.append(s); });
+      sb = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY, { auth: { flowType: 'pkce' } });
+      sb.auth.onAuthStateChange((ev, s) => { const was = ses?.user.id; ses = s; setTimeout(() => { if (ev === 'PASSWORD_RECOVERY') onAuth('recovery'); else if (up && was !== s?.user.id) onAuth(); }); });
+      ses = (await sb.auth.getSession()).data.session;
+      setTimeout(() => up = true);
+    },
+    rpc: (f, a) => go(sb.rpc(f, a)),
+    signIn: (email, password) => go(sb.auth.signInWithPassword({ email, password })),
+    signUp: (email, password) => go(sb.auth.signUp({ email, password, options: { emailRedirectTo: back() } })),
+    social: provider => go(sb.auth.signInWithOAuth({ provider, options: { redirectTo: back() } })),
+    reset: email => go(sb.auth.resetPasswordForEmail(email, { redirectTo: back() })),
+    newPassword: password => go(sb.auth.updateUser({ password })),
+    signOut: () => go(sb.auth.signOut()),
+    async ai(o) { const t = (await sb.auth.getSession()).data.session?.access_token; let r, d = null;
+      try { r = await fetch('api/ai', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + t }, body: JSON.stringify(o) }); d = await r.json(); } catch {}
+      if (r?.ok && d?.items) return d.items; throw new Error(d?.error || (r?.status === 404 ? 'AI 기능이 아직 설치되지 않았어요. api/ai.js 파일을 올려 주세요' : 'AI 추천을 불러오지 못했어요. 잠시 뒤 다시 해 주세요')); },
+    // 사진은 비공개 보관함에 올리고, 볼 때마다 1시간짜리 주소를 받음
+    async upload(path, blob) { const { error } = await sb.storage.from('chat').upload(path, blob, { contentType: 'image/jpeg' }); if (error && !/exists|duplicate/i.test(error.message)) { console.warn(error); throw new Error('사진을 올리지 못했어요'); } },
+    async imageUrl(path) { const { data, error } = await sb.storage.from('chat').createSignedUrl(path, 3600); if (error) throw error; return data.signedUrl; },
+    removeImage: path => sb.storage.from('chat').remove([path]).catch(() => {}),
+    // 신호가 오면 다시 불러오기. 실시간 연결이 끊기면 10초마다 확인
+    watch(scopes, cb, onLive) {
+      let live = false, ch = sb.channel('w' + Math.random());
+      for (const s of scopes) ch = ch.on('postgres_changes', { event: '*', schema: 'public', table: 'pulse', filter: 'scope=eq.' + s }, cb);
+      ch.subscribe(st => { live = st === 'SUBSCRIBED'; onLive?.(live); if (live) cb(); });
+      const t = setInterval(() => { if (!live || Math.random() < .15) cb(); }, 10000);
+      return () => { clearInterval(t); sb.removeChannel(ch); };
+    }
+  };
+}
+
+const api = CONFIG.SUPABASE_URL && CONFIG.SUPABASE_KEY ? realApi() : demoApi();
+const S = { me: null, view: 'load', trips: [], snap: null, tab: 'schedule', day: null, inv: null, token: null, mode: 'in', fresh: new Set };
+let stop = null, sheetDraw = null, editing = null;
+const run = async (fn, btn) => { if (btn) btn.disabled = true; try { return await fn(); } catch (e) { toast(e.message); } finally { if (btn) btn.disabled = false; } };
+
+/* ───────── 화면 이동과 실시간 갱신 ───────── */
+const go = h => { if (location.hash.slice(1) === h) route(); else location.hash = h; };
+let routeNo = 0;
+async function route() {
+  const my = ++routeNo; stop?.(); stop = null; closeSheet(); $('#chat')?.remove();
+  let h = location.hash.slice(1);
+  if (!h && store.get('join')) h = 'join-' + store.get('join');
+  try {
+    S.me = api.session() ? await api.rpc('me') : null;
+    if (my !== routeNo) return;
+    S.snap = null; S.token = h.startsWith('join-') ? h.slice(5) : null;
+    if (S.token) {
+      store.set('join', S.token);
+      S.inv = await api.rpc('peek_invite', { p_token: S.token }); if (my !== routeNo) return;
+      if (S.inv.status === 'joined') { store.set('join'); return go('trip-' + S.inv.trip_id); }
+      S.view = 'join';
+      if (S.inv.status === 'pending' && S.me) stop = api.watch([S.me.id], async () => { const i = await api.rpc('peek_invite', { p_token: S.token }).catch(() => 0); if (i && i.status !== S.inv?.status) route(); });
+    } else if (!api.session() || S.mode === 'newpw') S.view = 'auth';
+    else if (!S.me) S.view = 'profile';
+    else if (h.startsWith('trip-')) {
+      S.view = 'trip'; S.id = h.slice(5); S.day = null; S.live = true; S.sig = null; resetChat();
+      await refresh(true); if (my !== routeNo) return;
+      loadChat();
+      stop = api.watch([S.id, S.me.id], p => { const n = p?.new, o = S.sig;   // 채팅만 바뀌었으면 채팅만, 여행만 바뀌었으면 여행만
+        if (n?.scope === S.id) { S.sig = n; if (!o || o.chat !== n.chat) loadChat(); if (!o || o.rev !== n.rev) refresh(); } else { refresh(); if (!n) loadChat(); } }, l => { S.live = l; const o = $('.off'); if (o) o.hidden = l; });
+      return;
+    } else {
+      S.view = 'home'; S.trips = await api.rpc('my_trips'); if (my !== routeNo) return;
+      stop = api.watch([S.me.id], async () => { const t = await api.rpc('my_trips').catch(() => 0); if (t && S.view === 'home') { S.trips = t; render(); } });
+    }
+  } catch (e) { S.view = 'error'; S.err = e.message; }
+  render();
+}
+
+let busy = false, again = false;
+async function refresh(first) {
+  if (busy && !first) { again = true; return; }
+  busy = true; const id = S.id;
+  try {
+    const s = await api.rpc('get_trip', { p_trip: id });
+    if (S.view !== 'trip' || S.id !== id) return;
+    if (!s) { closeSheet(); toast('참여 중인 여행이 아니에요'); return go(''); }
+    const old = first ? null : S.snap; S.snap = s; S.fresh.clear();
+    if (old) {
+      const v = new Map(old.items.map(i => [i.id, i.version]));
+      s.items.forEach(i => { if (v.get(i.id) !== i.version && i.by !== S.me.nickname) S.fresh.add(i.id); });
+      const last = old.logs[0]?.id ?? 0, l = s.logs.find(x => x.id > last && x.actor_name !== S.me.nickname);
+      if (old.role !== s.role) toast(`내 권한이 ${ROLE[s.role]}로 바뀌었어요`);
+      else if (JSON.stringify(old.perms) !== JSON.stringify(s.perms)) toast('내 세부 권한이 바뀌었어요');
+      else if (l && !editing) toast(`${l.actor_name}님이 ${l.text}`);
+      if (editing) { const i = s.items.find(x => x.id === editing.id), n = $('#live'); if (n && editing.id && (!i || i.version !== editing.version)) n.textContent = i ? `${i.by || '다른 멤버'}님이 방금 이 항목을 고쳤어요. 저장하면 합쳐 드려요.` : '다른 멤버가 이 항목을 삭제했어요.'; }
+    }
+    render(); sheetDraw?.();
+  } catch (e) { if (first) throw e; }
+  finally { busy = false; if (again) { again = false; refresh(); } }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.view === 'trip') { refresh(); loadChat(); } });
+addEventListener('online', () => S.view === 'trip' && (refresh(), loadChat()));
+addEventListener('hashchange', route);
+
+const mgr = () => ['owner', 'admin'].includes(S.snap.role);
+const canEdit = k => { const p = S.snap.perms; return k === 'budget' ? p.budget_view && p.budget_edit : !!p[k]; };
+
+/* ───────── 그리기 ───────── */
+function render() {
+  const live = $('#chat');
+  if (live && S.view === 'trip' && S.tab === 'chat') {   // 입력 중인 글과 스크롤을 지키려고 채팅은 필요한 곳만 바꿈
+    $('.c-top span', live).textContent = S.snap.members.length + '명'; $('aside').outerHTML = side(); const o = $('.off'); if (o) o.hidden = S.live; drawChat(); return;
+  }
+  const f = document.activeElement, key = f?.dataset?.act && `[data-act="${f.dataset.act}"]${f.dataset.id ? `[data-id="${CSS.escape(f.dataset.id)}"]` : ''}`;
+  const sc = ['.sub', '.days'].map(s => $(s)?.scrollLeft || 0);
+  $('#app').innerHTML = V[S.view]();
+  ['.sub', '.days'].forEach((s, i) => { const e = $(s); if (e) e.scrollLeft = sc[i]; });
+  if (key) $('#app ' + key)?.focus({ preventScroll: true });
+  if ($('#chat')) mountChat();
+  if (api.demo) $('#demo').innerHTML = `<div class="demo"><div class="wrap"><label>체험판 <select id="as" aria-label="보는 사람">${api.users.map(u => { const r = S.snap?.members.find(m => m.id === u.id)?.role; return `<option value="${u.id}" ${u.id === api.me.id ? 'selected' : ''}>${esc(u.nickname)}${r ? `, ${ROLE[r]}` : S.snap ? ', 초대 전' : ''}</option>`; }).join('')}</select></label>${S.view === 'trip' ? '<button data-act="friend">친구가 수정하면?</button>' : ''}</div></div>`;
+}
+// 직접 그린 여행 풍경: 바다, 도시, 산. 노란 승합차에 친구들이 타고 있음
+let sn = 0;
+const sceneOf = t => { const x = `${t?.dest} ${t?.title}`; return /서울|도쿄|오사카|후쿠오카|교토|뉴욕|파리|런던|홍콩|싱가포르|타이베이|방콕|상하이|대구|대전|광주/.test(x) ? 'city' : /산|숲|가평|평창|캠핑|스키|경주|양평|스위스|삿포로/.test(x.replace(/부산|울산|군산|마산/g, '')) ? 'hill' : 'sea'; };
+function scene(k = 'sea') {
+  const id = 'cl' + ++sn, B = (x, y, w, h, f, r = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
+  const cloud = (x, y, z, o) => `<path transform="translate(${x} ${y}) scale(${z})" fill="#fff" opacity="${o}" d="M12 34a12 12 0 0 1 1-24 18 18 0 0 1 34-4 14 14 0 0 1 21 11 9 9 0 0 1 0 17z"/>`;
+  const pal = 'M0 0c-10-9-20-8-26-1 9-2 17 0 26 1zM0 0C-6-13-16-16-24-13-14-11-7-6 0 0zM0 0c1-13 10-19 18-17C10-13 5-7 0 0zM0 0c9-8 20-6 25 2C16-1 9-1 0 0z';
+  const back = k === 'city' ? [[150, 60], [186, 92], [214, 70], [246, 116], [282, 82], [314, 104], [350, 74]].map(([x, h], i) => B(x, 226 - h, 32, h + 10, i % 2 ? '#3f93f5' : '#2a80ee', 3) + [0, 1, 2].map(n => B(x + 7, 236 - h + n * 17, 6, 8, '#bfe0ff', 1) + B(x + 19, 236 - h + n * 17, 6, 8, '#bfe0ff', 1)).join('')).join('') + B(-3000, 214, 6000, 20, '#1b6fe0')
+    : k === 'hill' ? '<path fill="#2f86f0" d="M90 230 190 128l44 46 62-78 110 134z"/><path fill="#eaf4ff" d="m296 96-19 24 11-3 9 8 9-9 11 5z"/><path fill="#18a57b" d="M-3000 214h3040c70-28 130-26 190-6s120 4 190-10v40h-3420z"/>' + [150, 172, 356, 374].map((x, i) => `<path fill="${i % 2 ? '#0c7d5e' : '#0f9070'}" d="m${x} 160 15 32h-8l11 24h-36l11-24h-8z"/>`).join('')
+    : '<circle cx="352" cy="152" r="20" fill="#ffe08a"/><path fill="#1457b8" d="M212 182c18-3 28-26 52-34 24-7 34 8 52 14 20 6 28 16 46 20z"/><path fill="#1f8f78" d="M232 176c14-4 20-18 36-22 18-4 28 8 44 12 14 4 18 8 28 10z"/>' + B(-3000, 180, 6000, 60, '#3fa9f8') + '<path stroke="#a9dcff" stroke-width="3" stroke-linecap="round" d="M120 192h34M178 200h22M60 204h26M352 194h26M-40 196h30M-140 204h40"/>';
+  const heads = [['#3b2a22', '#ffd2b0', '#ff7a5c'], ['#1c2333', '#f7c49c', '#35c39a'], ['#6b3f1d', '#ffd9bd', '#7c5cf5']].map(([h, f, c], i) => { const x = 27 + i * 32; return `<ellipse cx="${x}" cy="49" rx="10" ry="7" fill="${c}"/><circle cx="${x}" cy="36" r="7" fill="${f}"/><path fill="${h}" d="M${x - 8} 36a8 8 0 0 1 16-1c-5 0-8-2-9-4-1 3-4 5-7 5z"/>`; }).join('');
+  const van = `<g transform="translate(222 158)"><ellipse cx="74" cy="80" rx="82" ry="6" fill="#062e6b" opacity=".45"/>${B(20, 1, 30, 18, '#ff7a5c', 4)}${B(30, -4, 10, 6, 'none')}${B(54, 5, 24, 14, '#35c39a', 4)}${B(82, -2, 20, 21, '#fff', 4)}${B(88, -2, 3, 21, '#0a66e8')}<path stroke="#0b2f66" stroke-width="3" stroke-linecap="round" d="M12 20h100"/><path fill="#ffce32" d="M12 22h100c10 0 15 4 19 12l8 16c6 2 9 6 9 13v6a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V32c0-6 4-10 10-10z"/><path fill="#fff" d="M2 56h145c1 2 1 4 1 7v6a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5z"/><defs><clipPath id="${id}">${[13, 45, 77].map(x => B(x, 28, 28, 23, '#fff', 5)).join('')}</clipPath></defs><g clip-path="url(#${id})">${B(0, 20, 120, 40, '#cfe8ff')}${heads}</g><path fill="#cfe8ff" d="M110 28h3c6 0 9 2 12 8l7 15h-22z"/><circle cx="143" cy="61" r="4" fill="#ffb01f"/>${[32, 114].map(x => `<circle cx="${x}" cy="72" r="12" fill="#0b2347"/><circle cx="${x}" cy="72" r="5" fill="#dbe9fb"/>`).join('')}</g>`;
+  return `<svg class="scene" viewBox="0 0 390 300" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">${cloud(312, 92, .85, .95)}${cloud(252, 116, .4, .6)}${cloud(-330, 60, .8, .3)}${back}${B(-3000, 226, 6000, 90, '#0b3f94')}<path stroke="#7fb2f5" stroke-width="3" stroke-dasharray="20 16" d="M-2400 247H400"/>${k === 'sea' ? `<path stroke="#0c4f86" stroke-width="5" fill="none" stroke-linecap="round" d="M204 228c0-20-2-36-8-50"/><path transform="translate(196 178)" fill="#17a884" d="${pal}"/>` : ''}${van}</svg>`;
+}
+const CAT = { 맛집: 'eat', 카페: 'cup', 관광지: 'cam', 쇼핑: 'shop', 숙소: 'bed', 항공: 'air', 기차: 'bus', 버스: 'bus', 렌터카: 'car', 관광: 'cam', 식사: 'eat', 식비: 'eat', 이동: 'car', 교통: 'car' };
+// 종류별 색: 배경, 글자, 아이콘 원, 막대
+const T = { go: ['#e3eefd', '#0850bd', '#dbe9fd', '#0a66e8'], eat: ['#ffeadf', '#b34100', '#ffe2d2', '#ff7a33'], see: ['#d9f7ec', '#04694a', '#cdf3e4', '#12b886'], stay: ['#ece8fe', '#5531c4', '#e4defd', '#7c5cf5'], buy: ['#fff2cc', '#7a5300', '#ffecb5', '#ffc21a'], etc: ['#e9eef5', '#445066', '#e2e8f0', '#8c9ab0'] };
+const TONE = { 관광: 'see', 관광지: 'see', 식사: 'eat', 식비: 'eat', 맛집: 'eat', 카페: 'buy', 쇼핑: 'buy', 숙소: 'stay', 항공: 'go', 기차: 'go', 버스: 'go', 렌터카: 'go', 이동: 'go', 교통: 'go' };
+const tone = c => T[TONE[c] || 'etc'];
+const round = (c, k) => `<span class="ro">${ic(CAT[c] || k, 21)}</span>`;
+const tile = (n, on) => `<span class="tile${on ? ' on' : ''}">${ic(n, 24)}</span>`;
+const tiles = n => `<div class="tiles" aria-hidden="true">${['cal', 'bed', n, 'cam', 'eat'].map((x, i) => tile(i !== 2 && x === n ? 'air' : x, i === 2)).join('')}</div>`;
+const none = (n, h, p, act, label) => `<div class="none">${tiles(n)}<h2>${h}</h2><p>${p}</p>${label ? `<button class="btn" style="min-height:52px;padding-inline:26px;box-shadow:var(--lift)" data-act="${act}">${label}</button>` : ''}</div>`;
+const by = i => `<div class="by">${av({ nickname: i.by || '?', color: i.color ?? 9 })}<span>${esc(i.by || '나간 멤버')} ${ago(i.updated_at)}</span></div>`;
+// 글 속 링크와 전화번호를 누를 수 있게
+const dial = t => { const n = String(t || '').replace(/[^\d+]/g, ''); return /^\+?\d{3,15}$/.test(n) ? n : ''; };
+const RICH = /(https?:\/\/[^\s<>"]+|\+\d{1,3}(?:[- ]?\d{1,4}){2,4}|0\d{1,3}[-. ]?\d{3,4}[-. ]?\d{4}|1[568]\d\d-\d{4})/;
+const rich = t => { const a = String(t ?? '').split(RICH); return a.map((x, i) => { if (!(i % 2)) return esc(x);
+  if (/^http/.test(x)) return `<a href="${esc(x)}" target="_blank" rel="noopener noreferrer">${esc(x)}</a>`;
+  return /[\d-]$/.test(a[i - 1]) || /^-?\d/.test(a[i + 1]) ? esc(x) : `<a href="tel:${dial(x)}">${esc(x)}</a>`; }).join(''); };
+const extra = d => { const l = d.link && url(d.link); const tl = dial(d.tel); return l || d.place || d.tel ? `<div class="ln">${d.place ? `<button data-act="map" data-id="${esc(d.place)}">${ic('pin', 16)}${esc(d.place)}</button>` : ''}${d.tel ? tl ? `<a class="tel" href="tel:${tl}" aria-label="${esc(d.title)} 전화 걸기">${ic('tel', 16)}${esc(d.tel)}</a>` : `<span>${esc(d.tel)}</span>` : ''}${l ? `<a href="${esc(l)}" target="_blank" rel="noopener noreferrer">${ic('link', 16)}링크</a>` : ''}</div>` : ''; };
+const line = (i, left, sub, right = '') => { const d = i.data, e = canEdit(i.kind);
+  return `<${i.kind === 'schedule' ? 'div' : 'li'} class="li${S.fresh.has(i.id) ? ' fresh' : ''}${d.done && i.kind !== 'budget' ? ' done' : ''}${['schedule', 'place', 'stay'].includes(i.kind) ? ' tone' : ''}" style="--c:${color(i.color)};--bg:${tone(d.cat)[0]};--fg:${tone(d.cat)[1]};--dot:${tone(d.cat)[2]}">${left}<div class="grow"><h3>${e ? `<button class="ed" data-act="edit" data-id="${esc(i.id)}" title="눌러서 수정">${esc(d.title)}</button>` : esc(d.title)}${d.cat ? `<span class="tag">${esc(d.cat)}</span>` : ''}</h3>${sub ? `<div class="mute">${sub}</div>` : ''}${d.note ? `<p>${rich(d.note)}</p>` : ''}<div class="ft">${extra(d)}${by(i)}</div></div>${right}</${i.kind === 'schedule' ? 'div' : 'li'}>`; };
+const aiBtn = () => (api.demo || CONFIG.AI) && (canEdit('todo') || canEdit('place')) ? `<button class="ai-b" data-act="ai">${ic('ai', 18)}AI 추천</button>` : '';
+const ttl = (h, p, k) => `<div class="ttl"><div class="grow"><h2>${h}</h2><p>${p}</p></div>${['schedule', 'todo', 'place'].includes(k) ? aiBtn() : ''}${k && canEdit(k) && items(k).length ? `<button class="btn" data-act="add">${KINDS[k].add}</button>` : ''}</div>`;
+const check = i => `<input type="checkbox" class="ck" data-act="done" data-id="${esc(i.id)}" aria-label="${esc(i.data.title)} 완료" ${i.data.done ? 'checked' : ''} ${canEdit(i.kind) ? '' : 'disabled'}>`;
+const ICON = { schedule: 'cal', todo: 'list', packing: 'bag', place: 'pin', stay: 'bed', budget: 'wal', memo: 'note' };
+const list = (a, f, k, h, p) => { const e = canEdit(k); return a.length ? `<ul>${a.map(f).join('')}</ul>` : none(ICON[k], h, e ? p : '편집할 수 있는 멤버가 추가하면 여기에 보여요.', 'add', e && KINDS[k].add) + (['todo', 'place'].includes(k) && e ? `<div style="text-align:center">${aiBtn()}</div>` : ''); };
+const J = (...a) => a.filter(Boolean).map(esc).join(', ');
+const authForm = () => {
+  if (S.mode === 'sent') return `<h2>메일함을 확인해 주세요</h2><p style="margin-top:8px">보내 드린 링크를 누르면 이어서 진행돼요.</p><button class="link" data-act="mode" data-id="in">로그인으로 돌아가기</button>`;
+  if (S.mode === 'newpw') return `<form data-form="newpw"><h2>새 비밀번호</h2><label class="f">비밀번호(8자 이상)<input id="pw" type="password" minlength="8" autocomplete="new-password" required></label><button class="btn big">비밀번호 저장</button></form>`;
+  const up = S.mode === 'up', rs = S.mode === 'reset';
+  return `<form data-form="auth">${rs ? '<h2>비밀번호 다시 만들기</h2>' : ''}
+  <label class="f">이메일<input id="email" type="email" autocomplete="email" required></label>
+  ${rs ? '' : `<label class="f">비밀번호${up ? '(8자 이상)' : ''}<input id="pw" type="password" ${up ? 'minlength="8"' : ''} autocomplete="${up ? 'new' : 'current'}-password" required></label>`}
+  <button class="btn big">${up ? '가입하기' : rs ? '재설정 메일 받기' : '로그인'}</button></form>
+  ${CONFIG.SOCIAL.map(p => `<button class="btn line" style="width:100%;margin-top:8px" data-act="social" data-id="${esc(p)}">${({ kakao: '카카오', google: 'Google' })[p] || esc(p)}로 계속하기</button>`).join('')}
+  <div class="row wrapy" style="margin-top:8px;gap:0 16px"><button class="link" data-act="mode" data-id="${up || rs ? 'in' : 'up'}">${up || rs ? '로그인하기' : '처음이면 가입하기'}</button>${up || rs ? '' : '<button class="link" data-act="mode" data-id="reset">비밀번호를 잊었어요</button>'}</div>`;
+};
+const profileForm = p => `<form data-form="profile"><label class="f">닉네임<input id="nick" maxlength="20" required value="${esc(p?.nickname)}"></label><div class="row" style="margin-top:14px"><span id="pic">${p?.avatar ? av(p, 56) : ''}</span><label class="grow mute">프로필 사진(선택)<input id="file" type="file" accept="image/*" style="display:block;margin-top:4px;width:100%"></label></div><button class="btn big">저장</button></form>`;
+
+const gate = (top, card, k) => `<main class="gate"><div class="head">${scene(k)}<div class="wrap">${top}</div></div><div class="sheet"><div class="wrap"><div class="card">${card}</div></div></div></main>`;
+const V = {
+  load: () => '<p class="empty">불러오는 중</p>',
+  error: () => `<div class="gate"><div class="wrap"><div><h1>열지 못했어요</h1><p style="margin:12px 0 20px">${esc(S.err)}</p><button class="btn" data-act="reload">다시 시도</button></div></div></div>`,
+  auth: () => gate('<h1>여행 계획,<br>다 같이 써요</h1>', authForm()),
+  profile: () => gate('<h1>친구들에게 보일<br>이름을 정해 주세요</h1>', profileForm()),
+  join() {
+    const i = S.inv, bad = { none: ['쓸 수 없는 초대예요', '링크가 폐기됐거나 주소가 잘못됐어요. 방장에게 새 링크를 받아 주세요.'], off: ['꺼져 있는 초대예요', '방장에게 초대 링크를 켜 달라고 해 주세요.'], expired: ['기간이 지난 초대예요', '방장에게 새 초대를 받아 주세요.'], full: ['초대 인원이 모두 찼어요', '방장에게 인원을 늘려 달라고 해 주세요.'] }[i.status];
+    if (bad) return gate(`<h1>${bad[0]}</h1>`, `<p style="margin-bottom:20px">${bad[1]}</p><button class="btn big" style="margin:0" data-act="quit">내 여행으로 가기</button>`);
+    const c = i.status === 'pending' ? `<h2>참여 요청을 보냈어요</h2><p style="margin-top:8px">방장이나 관리자가 수락하면 여행이 바로 열려요.</p><button class="link" data-act="quit">내 여행으로 가기</button>`
+      : !api.session() ? `<p class="mute">참여하려면 로그인이 필요해요.</p>${authForm()}` : !S.me ? profileForm()
+      : `<div class="row">${av(S.me)}<b>${esc(S.me.nickname)}</b></div><p style="margin:12px 0 18px">${ROLE[i.role]}로 참여해요. ${esc(ROLE_DESC[i.role])}</p><button class="btn big" data-act="join">${i.approval ? '참여 요청 보내기' : '여행 참여하기'}</button>${api.demo ? '' : '<button class="link" data-act="out">다른 계정으로 로그인</button>'}`;
+    return gate(`<p>${esc(i.owner)}님이 여행에 초대했어요</p><h1 style="margin-top:4px">${esc(i.data.title)}</h1><div class="when"><span>${span(i.data)}</span><span>${i.count | 0}명 참여 중</span></div>`, c, sceneOf(i.data));
+  },
+  home: () => `<div class="home"><header class="head">${scene()}<div class="wrap"><h1>다음 여행도<br>다 같이 떠나요</h1><button class="cta" data-act="new">${ic('plus', 20)}새 여행 만들기</button><button class="me-b" data-act="me" aria-label="내 프로필">${av(S.me, 42)}</button></div></header>
+    <main class="sheet"><div class="wrap">${S.trips.length ? '<h2>내 여행</h2><div class="trips">' + S.trips.map(t => `<button class="trip" data-act="open" data-id="${esc(t.id)}"><span class="pic">${scene(sceneOf(t.data))}<span class="chip">${dday(t.data)}</span></span><span class="tx"><b style="font-size:19px;font-weight:700;display:block">${esc(t.data.title)}</b><span class="when" style="font-size:15px;margin-top:3px"><span>${span(t.data)}</span><span>${t.count | 0}명</span><span>${ROLE[t.role]}</span></span></span></button>`).join('') + '</div>' : none('air', '첫 여행 만들기', '여행을 만들고 친구를 초대하면 계획을 함께 쓸 수 있어요.')}</div></main></div>`,
+  trip() {
+    const s = S.snap, t = s.trip.data, k = KINDS[S.tab];
+    const gs = GROUPS.filter(g => g[2][0] !== 'budget' || s.perms.budget_view), g = gs.find(x => x[2].includes(S.tab)) || gs[0], names = Object.fromEntries(TABS);
+    return `<div class="app${S.tab === 'chat' ? ' chatting' : ''}"><header class="head${S.tab === 'schedule' ? '' : ' mini'}">${S.tab === 'schedule' ? scene(sceneOf(t)) : ''}<div class="wrap"><div class="bar"><div class="cap"><button class="ib" data-act="home" aria-label="내 여행으로">${ic('back')}</button></div>
+      <div class="pair"><button class="go-share" data-act="share">공유${s.requests?.length ? `<span class="dot" role="img" aria-label="참여 요청 ${s.requests.length}명"></span>` : ''}</button>${mgr() ? `<div class="cap"><button class="ib" data-act="trip" aria-label="여행 설정">${ic('set')}</button></div>` : ''}</div></div>
+      <h1>${esc(t.title)}</h1><div class="when">${S.tab === 'schedule' ? '' : `<b>${dday(t)}</b>`}<span>${span(t)}</span></div>
+      ${S.tab !== 'schedule' ? '' : `<button class="stack" data-act="tab" data-id="members" aria-label="멤버 ${s.members.length}명 보기">${s.members.slice(0, 6).map(m => av(m)).join('')}${s.members.length > 6 ? `<span class="av" style="--c:#6b6b6b">+${s.members.length - 6}</span>` : ''}</button>`}</div></header>
+      <div class="off" ${S.live ? 'hidden' : ''}>실시간 연결을 기다리는 중이에요. 10초마다 새로 불러와요.</div>
+      <main class="wrap body">${S.tab === 'schedule' ? quick() : ''}${g[2].length > 1 ? `<div class="sub">${g[2].map(x => `<button data-act="tab" data-id="${x}" aria-pressed="${x === S.tab}">${names[x]}</button>`).join('')}</div>` : ''}${g[2].includes(S.tab) ? P[S.tab]() : P.schedule()}</main>
+      <nav class="nav" aria-label="여행 메뉴"><div class="wrap">${gs.map(x => `<button data-act="tab" data-id="${x[2][0]}" ${x === g ? 'aria-current="page"' : ''}>${ic(x[1], 24)}${x[0]}${x[1] === 'chat' ? badge() : ''}</button>`).join('')}</div></nav>
+      ${k && canEdit(S.tab) && s.items.some(i => i.kind === S.tab) ? `<button class="fab" data-act="add" aria-label="${k.add}">${ic('plus', 26)}</button>` : ''}${side()}</div>`;
+  }
+};
+const items = k => S.snap.items.filter(i => i.kind === k);
+const perHead = () => Math.ceil(items('budget').reduce((x, i) => x + (Number(i.data.amount) || 0), 0) / S.snap.members.length);
+const quick = () => `<div class="quick"><div>출발까지<b>${dday(S.snap.trip.data)}</b></div><div>남은 할 일<b>${items('todo').filter(i => !i.data.done).length}개</b></div>${S.snap.perms.budget_view ? `<div>한 사람당<b>${won(perHead())}</b></div>` : ''}</div>`;
+function side() {   // 넓은 화면 오른쪽 요약
+  const s = S.snap, t = s.trip.data, ds = tripDays(t), td = items('todo'), left = td.filter(i => !i.data.done).length, a = day(t.start);
+  let cal = ''; if (a) { const f = new Date(a.getFullYear(), a.getMonth(), 1), last = new Date(a.getFullYear(), a.getMonth() + 1, 0).getDate();
+    cal = `<h3>${a.getFullYear()}년 ${a.getMonth() + 1}월</h3><div class="cal">${[...WD].map(w => `<span>${w}</span>`).join('')}${'<span></span>'.repeat(f.getDay())}${Array.from({ length: last }, (_, i) => { const d = iso(plus(f, i)), n = ds.indexOf(d); return n < 0 ? `<span>${i + 1}</span>` : `<button class="${n ? '' : 'a'} ${n === ds.length - 1 ? 'z' : ''}" data-act="goday" data-id="${d}" aria-label="${fd(d)} 일정 보기" aria-pressed="${S.tab === 'schedule' && S.day === d}">${i + 1}</button>`; }).join('')}</div>`; }
+  return `<aside aria-label="여행 요약"><div class="who">${av(S.me, 64)}<b>${esc(S.me.nickname)}</b><div class="mute">${ROLE[s.role]}</div></div>
+    <div class="stat"><div>출발까지<b>${dday(t)}</b></div><div>남은 할 일<b>${left}개</b></div>${s.perms.budget_view ? `<div class="wide">한 사람당 예산<b>${won(perHead())}</b></div>` : ''}</div>${cal}<h3>최근 활동</h3>${logs(s.logs.slice(0, 4))}</aside>`;
+}
+const todoLike = (k, h, p) => { const a = items(k).sort((x, y) => !!x.data.done - !!y.data.done), n = a.filter(i => i.data.done).length;
+  return (a.length ? ttl(KINDS[k].tab, `${a.length}개`, k) + `<div class="pro">${n}개 완료, ${a.length - n}개 남음<div class="prog"><i style="width:${n / a.length * 100}%"></i></div></div>` : '') + list(a, i => line(i, check(i), J(i.data.who, i.data.due && fd(i.data.due) + '까지')), k, h, p); };
+const P = {
+  schedule() {
+    const t = S.snap.trip.data, ds = tripDays(t), all = items('schedule'), loose = all.filter(i => !ds.includes(i.data.date));
+    if (S.day !== 'none' && !ds.includes(S.day) || S.day === 'none' && !loose.length) { const n = iso(new Date()); S.day = ds.includes(n) ? n : ds[0] || 'none'; }
+    const a = (S.day === 'none' ? loose : all.filter(i => i.data.date === S.day)).sort((x, y) => (x.data.time || '99').localeCompare(y.data.time || '99'));
+    return `<div class="days">${ds.map((d, i) => `<button data-act="day" data-id="${d}" aria-label="${i + 1}일차 ${fd(d)}" aria-pressed="${d === S.day}">${WD[day(d).getDay()]}<b>${day(d).getDate()}</b></button>`).join('')}${loose.length ? `<button data-act="day" data-id="none" aria-pressed="${S.day === 'none'}">미정<b>${loose.length}</b></button>` : ''}</div>`
+      + (items('schedule').length ? ttl(S.day === 'none' ? '날짜 미정' : fd(S.day), a.length ? `일정 ${a.length}개` : '일정 없음', 'schedule') : '')
+      + list(a, i => `<li class="slot"><div class="t">${esc(i.data.time || '언제든')}</div>${line(i, round(i.data.cat, 'cal'), [i.data.end && `${esc(i.data.time || '')} – ${esc(i.data.end)}`, S.day === 'none' && fd(i.data.date)].filter(Boolean).join(' '))}</li>`, 'schedule', '이날은 비어 있어요', '만나는 시간이나 꼭 가고 싶은 곳부터 적어 보세요.');
+  },
+  todo: () => todoLike('todo', '할 일이 없어요', '예약이나 역할 분담부터 적어 보세요.'),
+  packing: () => todoLike('packing', '준비물이 없어요', '같이 쓸 물건부터 적어 보세요.'),
+  place: () => (items('place').length ? ttl('장소', `${items('place').length}곳`, 'place') : '') + list(items('place'), i => line(i, round(i.data.cat, 'pin'), ''), 'place', '아직 장소가 없어요', '가 보고 싶은 맛집이나 관광지를 추가해 보세요.'),
+  stay: () => (items('stay').length ? ttl('숙소·교통', `${items('stay').length}건`, 'stay') : '') + list(items('stay').sort((a, b) => ((a.data.date || '9') + (a.data.time || '')).localeCompare((b.data.date || '9') + (b.data.time || ''))), i => { const d = i.data, e = d.date2 && d.date2 !== d.date ? fd(d.date2) : ''; return line(i, round(d.cat, 'bag'), [[fd(d.date), d.time].filter(Boolean).join(' '), [e, d.end].filter(Boolean).join(' ')].filter(Boolean).map(esc).join(' – ')); }, 'stay', '숙소와 교통이 비어 있어요', '예약한 것부터 추가해 보세요.'),
+  budget() {
+    const a = items('budget'), amt = i => Number(i.data.amount) || 0, sum = x => x.reduce((s, i) => s + amt(i), 0), all = sum(a), n = S.snap.members.length, c = {};
+    a.forEach(i => { const k = i.data.cat || '기타'; c[k] = (c[k] || 0) + amt(i); });
+    const e = Object.entries(c).sort((x, y) => y[1] - x[1]);
+    return (a.length ? ttl('예산', `비용 ${a.length}건`, 'budget') + `<div class="sum"><span class="mute">전체 예산</span><strong>${won(all)}</strong><div class="split"><span>한 사람당<b>${won(Math.ceil(all / n))}</b></span><span>결제 완료<b>${won(sum(a.filter(i => i.data.done)))}</b></span></div>${all ? `<div class="wb"><div class="cats">${e.map(([k, v]) => `<i style="--k:${tone(k)[3]};flex:${v}"></i>`).join('')}</div><div class="keys">${e.map(([k, v]) => `<span><i style="--k:${tone(k)[3]}"></i>${esc(k)} ${won(v)}</span>`).join('')}</div></div>` : ''}</div>` : '')
+      + list(a, i => line(i, check(i), J(i.data.done ? '결제 완료' : '결제 전', i.data.who, fd(i.data.date)), `<span class="amt">${won(amt(i))}</span>`), 'budget', '아직 비용이 없어요', '항공이나 숙소처럼 큰 비용부터 적어 보세요.');
+  },
+  memo: () => (items('memo').length ? ttl('메모', `${items('memo').length}개`, 'memo') : '') + list(items('memo'), i => line(i, '', ''), 'memo', '아직 메모가 없어요', '공지나 참고 링크를 남겨 보세요.'),
+  chat: () => chatShell(),
+  members() { const s = S.snap;
+    return `<div class="row main-t"><h2 class="grow">멤버 ${s.members.length}명</h2>${mgr() ? '<button class="btn line" data-act="share">멤버 초대</button>' : ''}</div>${reqs()}<ul>${s.members.map(m => {
+      const me = m.id === S.me.id, can = m.role !== 'owner' && !me && (s.role === 'owner' || s.role === 'admin' && m.role !== 'admin');
+      return `<li class="mem">${av(m, 44)}<div class="grow"><b>${esc(m.nickname)}${me ? ' (나)' : ''}</b> <div class="when" style="font-size:14px;margin:0"><span>${ROLE[m.role]}</span><span>${iso(new Date(m.joined_at)).replaceAll('-', '.')} 참여</span></div>${m.custom ? `<div class="mute">${Object.keys(PERMS).filter(k => m.perms[k] !== defaults(m.role)[k]).map(k => `${PERMS[k]} ${m.perms[k] ? '켜짐' : '꺼짐'}`).join(', ')}</div>` : ''}</div>${can ? `<button class="btn line" data-act="perm" data-id="${esc(m.id)}">권한 변경</button>` : ''}</li>`; }).join('')}</ul>${s.role !== 'owner' ? '<button class="link bad" style="margin-top:16px" data-act="leave">여행에서 나가기</button>' : ''}`; },
+  log: () => ttl('활동 기록', '최근 200개까지 보여요') + logs(S.snap.logs)
+};
+const logs = a => `<ul>${a.map(l => `<li class="lg">${av({ nickname: l.actor_name, color: l.color ?? 9 })}<div class="grow"><b>${esc(l.actor_name)}</b>님이 ${esc(l.text)}${l.target ? `<q>${esc(l.target)}</q>` : ''}<time>${ago(l.created_at)}</time></div></li>`).join('')}</ul>`;
+const reqs = () => S.snap.requests?.length ? `<section class="req" style="margin-block:14px"><b>참여 요청 ${S.snap.requests.length}명</b>${S.snap.requests.map(r => `<div class="row" style="margin-top:8px">${av(r)}<span class="grow">${esc(r.nickname)}<br><span class="mute">${ROLE[r.role]}로 참여</span></span><button class="link" data-act="no" data-id="${esc(r.id)}">거절</button><button class="btn" data-act="yes" data-id="${esc(r.id)}">수락</button></div>`).join('')}</section>` : '';
+
+/* ───────── 채팅 ───────── */
+const EMO = ['❤️', '👍', '😂', '😮', '😢', '🔥'];
+const C = {}, urls = new Map;
+function resetChat() { Object.assign(C, { msgs: null, reads: {}, unread: 0, more: false, pend: [], err: '', busy: false, again: false }); }
+const badge = () => C.unread ? `<span class="bdg" aria-label="안 읽은 메시지 ${C.unread}개">${C.unread > 99 ? '99+' : C.unread}</span>` : '';
+const clock = s => { const d = new Date(s), h = d.getHours(); return `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${pad(d.getMinutes())}`; };
+const gist = m => m.body || (m.image ? '사진을 보냈어요' : m.place ? `장소를 공유했어요, ${m.place.name}` : '');
+const chatOpen = () => S.view === 'trip' && S.tab === 'chat' && !document.hidden;
+
+async function loadChat() {
+  if (C.busy) { C.again = true; return; }
+  C.busy = true; const id = S.id;
+  try {
+    const r = await api.rpc('get_chat', { p_trip: id, p_from: C.msgs?.[0]?.id ?? null, p_before: null });
+    if (id !== S.id || S.view !== 'trip' || !r) return;
+    const old = C.msgs, last = old?.at(-1)?.id ?? 0;
+    if (!old || !old.length) C.more = r.more;
+    C.msgs = r.messages; C.reads = r.reads; C.unread = chatOpen() ? 0 : r.unread; C.err = '';
+    C.pend = C.pend.filter(p => !C.msgs.some(m => m.key === p.key));
+    const fresh = old && C.msgs.filter(m => m.id > last && m.user_id !== S.me.id && !m.deleted).at(-1);
+    if (chatOpen()) { drawChat(); markRead(); }
+    else { const b = $('.nav .bdg'), n = $('.nav [data-id=chat]'); b?.remove(); n?.insertAdjacentHTML('beforeend', badge());
+      if (fresh && !dlg) { const g = gist(fresh); toast(`${fresh.nickname}: ${g.length > 40 ? g.slice(0, 40) + '…' : g}`, '열기', () => A.tab('chat')); } }
+  } catch (e) { C.err = e.message; if (chatOpen()) drawChat(); }
+  finally { C.busy = false; if (C.again) { C.again = false; if (S.view === 'trip') loadChat(); } }
+}
+function markRead() { const l = C.msgs?.at(-1)?.id; if (l && (C.reads[S.me.id] || 0) < l) { C.reads[S.me.id] = l; C.unread = 0; api.rpc('read_chat', { p_trip: S.id, p_id: l }).catch(() => {}); } }
+
+const chatShell = () => `<div class="chat" id="chat"><div class="c-top"><div class="cap"><button class="ib" data-act="unchat" aria-label="여행으로 돌아가기">${ic('back')}</button></div><div class="grow"><h2>${esc(S.snap.trip.data.title)}</h2><span class="mute">${S.snap.members.length}명</span></div></div>
+  <div class="c-list" id="cl-l" role="log" aria-label="채팅 메시지" tabindex="0"></div>
+  <form class="c-in" id="c-f"><button type="button" class="c-new" data-act="bottom" hidden>새 메시지 보기</button><button type="button" class="ib" data-act="attach" aria-label="사진이나 장소 보내기">${ic('plus')}</button><textarea id="c-t" rows="1" maxlength="2000" placeholder="메시지 보내기" aria-label="메시지"></textarea><button class="ib go" id="c-s" aria-label="보내기" disabled>${ic('send')}</button></form></div>`;
+const nearEnd = l => l.scrollHeight - l.scrollTop - l.clientHeight < 90;
+function mountChat() {
+  const t = $('#c-t'), l = $('#cl-l'), fit = () => { t.style.height = '46px'; t.style.height = Math.min(t.scrollHeight + 2, 130) + 'px'; $('#c-s').disabled = !t.value.trim(); };
+  t.value = C.draft || ''; fit();
+  t.oninput = () => { C.draft = t.value; fit(); };
+  t.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229 && matchMedia('(pointer:fine)').matches) { e.preventDefault(); $('#c-f').requestSubmit(); } };
+  t.onpaste = e => { const f = [...e.clipboardData.files].filter(x => x.type.startsWith('image/')); if (f.length) { e.preventDefault(); sendPhotos(f); } };
+  $('#c-s').onpointerdown = e => e.preventDefault();   // 보내도 키보드가 닫히지 않게
+  $('#c-f').onsubmit = e => { e.preventDefault(); const v = t.value.trim(); if (!v) return; t.value = C.draft = ''; fit(); sendMsg({ body: v }); };
+  l.onscroll = () => { if (nearEnd(l)) $('.c-new').hidden = true; if (l.scrollTop < 60) older(); };
+  C.top = 0; drawChat(true); markRead(); C.unread = 0; $('.nav .bdg')?.remove();
+}
+async function older() {
+  if (!C.more || C.old || !C.msgs?.length) return; C.old = true; const id = S.id, l = $('#cl-l'), h = l.scrollHeight, y = l.scrollTop;
+  try { const r = await api.rpc('get_chat', { p_trip: id, p_from: null, p_before: C.msgs[0].id }); if (r && id === S.id && chatOpen()) { const f = C.msgs[0].id; C.msgs = r.messages.filter(m => m.id < f).concat(C.msgs); C.more = r.more; drawChat(); l.scrollTop = l.scrollHeight - h + y; } } catch {} finally { C.old = false; }
+}
+function bubble(m, a, z) {
+  const me = m.pend || m.user_id === S.me.id, t = m.place && tone(m.place.cat), left = m.pend ? 0 : S.snap.members.filter(x => x.id !== m.user_id && (C.reads[x.id] || 0) < m.id).length;
+  const c = m.deleted ? '<div class="bb gone">삭제된 메시지예요</div>'
+    : m.image ? `<button class="ph" style="aspect-ratio:${Math.min(Math.max(m.image.w / m.image.h || 1, .6), 2)}" ${m.pend ? '' : `data-act="photo" data-id="${m.id}"`} aria-label="사진 크게 보기"><img alt="${esc(m.nickname)}님이 보낸 사진" ${m.pend ? `src="${esc(m.local)}"` : `data-path="${esc(m.image.path)}"`}></button>`
+    : m.place ? `<div class="pl" style="--bg:${t[0]};--fg:${t[1]};--dot:${t[2]}"><div class="row"><span class="ro">${ic(CAT[m.place.cat] || 'pin', 20)}</span><div><b>${esc(m.place.name)}</b>${m.place.cat ? `<div style="font-size:13px">${esc(m.place.cat)}</div>` : ''}</div></div><div class="two"><button data-act="map" data-id="${esc(m.place.name)}">지도 보기</button>${canEdit('place') && !m.pend && !items('place').some(i => i.data.title === m.place.name || i.data.place === m.place.name) ? `<button data-act="keep" data-id="${m.id}">장소에 저장</button>` : ''}${(x => x ? `<a href="tel:${x}">${ic('tel', 16)}전화하기</a>` : '')(dial(S.snap.items.find(i => i.data.tel && (i.data.title === m.place.name || i.data.place === m.place.name))?.data.tel))}</div></div>`
+    : `<div class="bb" ${m.pend ? '' : `data-act="msg" data-id="${m.id}"`}>${rich(m.body)}</div>`;
+  const rx = (m.reactions || []).map(r => `<button data-act="react" data-id="${m.id}" data-e="${r.emoji}" aria-pressed="${r.users.includes(S.me.id)}" title="${esc(r.users.map(u => S.snap.members.find(x => x.id === u)?.nickname || '나간 멤버').join(', '))}">${r.emoji} ${r.users.length}</button>`).join('');
+  return `${a && !me ? av({ nickname: m.nickname, avatar: S.snap.members.find(x => x.id === m.user_id)?.avatar, color: m.color ?? 9 }) : ''}<div class="in">${a && !me ? `<div class="nm">${esc(m.nickname)}</div>` : ''}<div class="ln2">${c}<div class="mt">${m.pend ? (m.fail ? '' : '보내는 중') : `${left ? `<b title="${left}명이 아직 안 읽었어요">${left}</b>` : ''}${z ? `<span>${clock(m.created_at)}</span>` : ''}`}</div>${m.pend || m.deleted ? '' : `<button class="sm" data-act="msg" data-id="${m.id}" aria-label="${me ? '반응, 복사, 삭제' : '반응, 더보기'}">${ic(me ? 'dots' : 'smile', 20)}</button>`}</div>${rx ? `<div class="rx">${rx}</div>` : ''}${m.fail ? `<button class="fail" data-act="retry" data-id="${m.key}">보내지 못했어요. 다시 보내기</button>` : ''}</div>`;
+}
+function drawChat(end) {
+  const l = $('#cl-l'); if (!l) return;
+  if (C.err && !C.msgs) { l.innerHTML = `<p class="empty">${esc(C.err)}</p>`; return; }
+  if (!C.msgs) { l.innerHTML = '<p class="empty">불러오는 중</p>'; return; }
+  const all = [...C.msgs, ...C.pend.map(p => ({ ...p, pend: true, id: 'p' + p.key, user_id: S.me.id, nickname: S.me.nickname, created_at: p.at }))], out = [];
+  const same = (a, b) => a && b && a.user_id === b.user_id && a.created_at.slice(0, 10) === b.created_at.slice(0, 10) && clock(a.created_at) === clock(b.created_at);
+  let d = '';
+  all.forEach((m, i) => { const x = iso(new Date(m.created_at)); if (x !== d) { d = x; out.push(['d' + x, 'c-day', `<span>${fd(x)}</span>`]); }
+    const a = !same(all[i - 1], m); out.push(['m' + (m.key || m.id), `m${m.pend || m.user_id === S.me.id ? ' me' : ''}${a ? ' first' : ''}`, bubble(m, a, !same(m, all[i + 1]))]); });
+  if (!out.length) { l.innerHTML = `<div class="none">${tiles('chat')}<h2>첫 메시지를 보내 보세요</h2><p>글, 사진, 장소를 보내고 서로의 메시지에 반응할 수 있어요.</p></div>`; return; }
+  const stick = end || nearEnd(l), before = C.top || 0;
+  $('.none,.empty', l)?.remove();
+  const had = new Map([...l.children].map(e => [e.dataset.k, e]));   // 바뀐 메시지만 다시 그림
+  let at = l.firstElementChild;
+  for (const [k, cls, h] of out) { let e = had.get(k); had.delete(k); if (!e) { e = document.createElement('div'); e.dataset.k = k; } if (e._h !== h) e.innerHTML = e._h = h; e.className = cls; if (e === at) at = at.nextElementSibling; else l.insertBefore(e, at); }
+  had.forEach(e => e.remove());
+  l.querySelectorAll('img[data-path]').forEach(async i => { const p = i.dataset.path; i.removeAttribute('data-path'); try { i.src = await photo(p); } catch { i.alt = '사진을 불러오지 못했어요'; } });
+  const lm = C.msgs.at(-1); C.top = lm?.id || 0;
+  if (stick) l.scrollTop = l.scrollHeight; else if (lm && lm.id > before && lm.user_id !== S.me.id && before) $('.c-new').hidden = false;
+}
+function photo(p) { const c = urls.get(p); if (c && c.t > Date.now()) return c.u; const u = api.imageUrl(p); urls.set(p, { u, t: Date.now() + 50 * 6e4 }); u.catch(() => urls.delete(p)); return u; }
+function sendMsg(o) { const p = { key: crypto.randomUUID(), trip: S.id, at: new Date().toISOString(), ...o }; C.pend.push(p); drawChat(true); return trySend(p); }
+async function trySend(p) {
+  p.fail = false;
+  try { if (p.blob && !p.up) { await api.upload(p.image.path, p.blob); p.up = true; }
+    await api.rpc('send_message', { p_trip: p.trip, p_key: p.key, p_body: p.body || null, p_image: p.image || null, p_place: p.place || null }); await loadChat(); }
+  catch (e) { p.fail = true; toast(e.message); drawChat(); }
+}
+async function sendPhotos(fs) {
+  if (fs.length > 10) toast('사진은 한 번에 10장까지 보내요');
+  for (const f of [...fs].slice(0, 10)) await run(async () => {
+    const im = new Image, src = URL.createObjectURL(f); im.src = src; try { await im.decode(); } catch { throw new Error('이 사진은 열 수 없어요. 다른 사진을 골라 주세요'); }
+    const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.max(1, im.width * k | 0); c.height = Math.max(1, im.height * k | 0);
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(src);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .8)), key = crypto.randomUUID();
+    await sendMsg({ key, blob, local: URL.createObjectURL(blob), image: { path: `${S.id}/${key}.jpg`, w: c.width, h: c.height } });
+  });
+}
+function placeSheet() {
+  const seen = new Set, a = [...items('place').map(i => ({ name: i.data.title, cat: i.data.cat })), ...S.snap.items.filter(i => i.kind !== 'place' && i.data.place).map(i => ({ name: i.data.place, cat: i.data.cat }))].filter(p => !seen.has(p.name) && seen.add(p.name));
+  const b = sheet('장소 보내기', `<form><label class="f" style="margin-top:0">장소 이름<input id="p-n" maxlength="100" placeholder="예: 협재해수욕장"></label><label class="f">종류<select id="p-c">${KINDS.place.f[1][2].map(c => `<option>${c}</option>`).join('')}</select></label><button class="btn big">보내기</button></form>${a.length ? `<h3 style="margin-top:24px">여행에 등록된 장소</h3><div class="pick">${a.map((p, i) => { const t = tone(p.cat); return `<button data-i="${i}" style="--bg:${t[0]};--fg:${t[1]};--dot:${t[2]}"><span class="ro">${ic(CAT[p.cat] || 'pin', 18)}</span>${esc(p.name)}</button>`; }).join('')}</div>` : ''}`);
+  $('form', b).onsubmit = e => { e.preventDefault(); const name = $('#p-n', b).value.trim(); if (!name) return toast('장소 이름을 입력해 주세요'); const cat = $('#p-c', b).value; closeSheet(); sendMsg({ place: { name, cat } }); };
+  $('.pick', b)?.addEventListener('click', e => { const x = e.target.closest('button'); if (x) { closeSheet(); sendMsg({ place: a[x.dataset.i] }); } });
+}
+const msgOf = i => C.msgs.find(m => m.id === +i);
+const react = (i, e) => run(async () => { closeSheet(); await api.rpc('react_message', { p_message: +i, p_emoji: e }); await loadChat(); });
+function aiSheet() {
+  const ks = ['todo', 'place'].filter(canEdit); let k = ks.includes(S.tab) ? S.tab : ks[0], res = null, no = 0; const d = S.tab === 'schedule' && S.day !== 'none' ? S.day : '';
+  const b = sheet('AI 추천', `<p class="mute" style="margin-bottom:14px">일정을 보고 필요한 걸 골라 드려요.</p>${ks.length > 1 ? `<div class="seg">${ks.map(x => `<button data-k="${x}">${KINDS[x].name}</button>`).join('')}</div>` : ''}
+    <form>${d ? `<label class="f">어느 일정을 볼까요?<select id="a-d"><option value="${d}">${fd(d)}</option><option value="">여행 전체</option></select></label>` : ''}<label class="f">찾는 게 있나요?(선택)<input id="a-q" maxlength="200"></label><button class="btn big" id="a-go">${ic('ai', 20)}추천받기</button></form><div id="a-r" aria-live="polite"></div>
+    <p class="mute" style="margin-top:16px;font-size:13px">${api.demo ? '체험판에서는 미리 준비한 예시가 나와요.' : '여행 이름, 일정, 숙소·교통, 등록된 할 일이나 장소 이름을 외부 AI 서비스로 보내요. 채팅과 예산, 메모는 보내지 않아요.'}</p>`);
+  const seg = () => { b.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x.dataset.k === k)); $('#a-q', b).placeholder = k === 'todo' ? '예: 렌터카 준비할 것' : '예: 비 올 때 갈 만한 곳'; }; seg();
+  const count = () => { const n = b.querySelectorAll('#a-r :checked').length, x = $('#a-add', b); x.disabled = !n; x.textContent = n ? `${n}개 추가하기` : '추가할 항목을 골라 주세요'; };
+  $('.seg', b)?.addEventListener('click', e => { const x = e.target.closest('button'); if (x) { k = x.dataset.k; no++; res = null; $('#a-r', b).innerHTML = ''; $('#a-go', b).disabled = false; seg(); } });
+  $('form', b).onsubmit = async e => { e.preventDefault(); const my = ++no, go = $('#a-go', b), o = $('#a-r', b); go.disabled = true; o.innerHTML = '<p class="empty" style="padding:28px 0">일정을 살펴보고 있어요</p>';
+    try { const r = await api.ai({ trip: S.id, kind: k, day: $('#a-d', b)?.value || '', ask: $('#a-q', b).value.trim() }); if (my !== no) return; res = r;
+      if (!r.length) { o.innerHTML = '<p class="empty" style="padding:28px 0">새로 추천할 게 없어요. 찾는 걸 적어 보세요.</p>'; return; }
+      o.innerHTML = `<div class="ai-r">${r.map((i, n) => `<div><label style="--bg:${tone(i.cat)[0]};--fg:${tone(i.cat)[1]}"><input type="checkbox" class="ck" data-n="${n}"><span class="grow"><b>${esc(i.title)}</b>${i.cat ? `<span class="tag">${esc(i.cat)}</span>` : ''}${i.note ? `<p>${esc(i.note)}</p>` : ''}${i.due ? `<span class="mute">${fd(i.due)}까지</span>` : ''}${k === 'place' ? `<a href="https://map.naver.com/p/search/${encodeURIComponent(i.place || i.title)}" target="_blank" rel="noopener">${ic('pin', 16)}지도에서 확인</a>` : ''}</span></label></div>`).join('')}</div>${k === 'place' ? '<p class="mute" style="margin-top:10px">AI가 틀릴 수 있어요. 지도에서 확인하고 추가하세요.</p>' : ''}<button class="btn big" id="a-add" type="button"></button>`; count();
+      $('#a-add', b).onclick = ev => run(async () => { const kind = k; let n = 0; try { for (const c of b.querySelectorAll('#a-r :checked')) { const i = res[c.dataset.n]; await api.rpc('add_item', { p_trip: S.id, p_kind: kind, p_data: kind === 'todo' ? { title: i.title, note: i.note, due: i.due } : { title: i.title, cat: i.cat, place: i.place, note: i.note } }); c.checked = false; c.disabled = true; n++; } } finally { if (n) { await refresh(); } } closeSheet(); S.tab = kind; render(); scrollTo(0, 0); toast(`${KINDS[kind].name} ${n}개를 추가했어요`); }, ev.currentTarget);
+    } catch (x) { if (my === no) o.innerHTML = `<p class="empty" style="padding:28px 0">${esc(x.message)}</p>`; } finally { if (my === no) go.disabled = false; } };
+  $('#a-r', b).addEventListener('change', count);
+}
+const CA = {
+  ai: aiSheet,
+  unchat: () => A.tab(S.prev || 'schedule'), bottom: () => { const l = $('#cl-l'); l.scrollTo({ top: l.scrollHeight }); $('.c-new').hidden = true; },
+  react: (i, b) => react(i, b.dataset.e), retry: k => { const p = C.pend.find(x => x.key === k); if (p) { trySend(p); drawChat(); } },
+  photo: async i => { const m = msgOf(i); if (m) { const b = sheet(`${m.nickname}님의 사진`, '<img class="big-ph" alt="">'); try { $('img', b).src = await photo(m.image.path); } catch { toast('사진을 불러오지 못했어요'); } } },
+  keep: i => run(async () => { const p = msgOf(i).place, cs = KINDS.place.f[1][2]; await api.rpc('add_item', { p_trip: S.id, p_kind: 'place', p_data: { title: p.name, cat: cs.includes(p.cat) ? p.cat : '기타', place: p.name } }); toast('장소에 저장했어요'); await refresh(); }),
+  attach: () => { const b = sheet('보내기', `<label class="btn line" style="min-height:56px;width:100%;cursor:pointer">${ic('img')}사진 보내기<input type="file" id="c-p" accept="image/*" multiple style="position:absolute;opacity:0;width:1px;height:1px"></label><button class="btn line" style="min-height:56px;width:100%;margin-top:8px" id="c-pl">${ic('pin')}장소 보내기</button>`); $('#c-p', b).onchange = e => { const f = [...e.target.files]; closeSheet(); sendPhotos(f); }; $('#c-pl', b).onclick = placeSheet; },
+  msg: i => { const m = msgOf(i); if (!m) return; const mine = m.user_id === S.me.id, on = e => m.reactions.find(r => r.emoji === e)?.users.includes(S.me.id);
+    const b = sheet('메시지', `<div class="emo">${EMO.map(e => `<button data-act="react" data-id="${m.id}" data-e="${e}" aria-label="${e} 반응" aria-pressed="${!!on(e)}">${e}</button>`).join('')}</div>${m.body ? '<button class="btn line" style="width:100%;min-height:50px" id="m-c">글 복사</button>' : ''}${mine || mgr() ? `<button class="btn del" id="m-d">${ic('trash', 20)}메시지 삭제</button>` : ''}`);
+    if (m.body) $('#m-c', b).onclick = async () => { try { await navigator.clipboard.writeText(m.body); toast('복사했어요'); } catch { toast('복사하지 못했어요'); } closeSheet(); };
+    const d = $('#m-d', b); if (d) d.onclick = async () => { if (await ask('메시지를 삭제할까요?', '모든 멤버의 채팅방에서 지워지고 되돌릴 수 없어요.', '삭제', true)) run(async () => { await api.rpc('delete_message', { p_message: m.id }); if (m.image && mine) api.removeImage(m.image.path); await loadChat(); }); }; }
+};
+// 폰 키보드가 올라와도 입력창이 보이게
+if (window.visualViewport) { const f = () => { const v = visualViewport, st = document.documentElement.style; st.setProperty('--vh', v.height + 'px'); st.setProperty('--vt', v.offsetTop + 'px'); const l = $('#cl-l'); if (l && document.activeElement?.id === 'c-t') l.scrollTop = l.scrollHeight; }; visualViewport.addEventListener('resize', f); visualViewport.addEventListener('scroll', f); }
+if (api.demo) document.documentElement.style.setProperty('--db', '45px');
+
+/* ───────── 팝업 ───────── */
+let dlg = null;
+function sheet(title, html, opt = {}) {
+  closeSheet(); const d = dlg = document.createElement('dialog');
+  d.setAttribute('aria-label', title);
+  d.innerHTML = `<div class="in"><div class="top"><h2>${esc(title)}</h2><button class="ib x" data-act="x" aria-label="닫기">${ic('x')}</button></div><div class="bd">${html}</div></div>`;
+  d.addEventListener('close', () => { d.remove(); if (dlg === d) { dlg = null; editing = null; sheetDraw = null; } opt.onclose?.(); });
+  d.addEventListener('click', e => { if (e.target === d && !opt.keep) d.close(); });
+  if (opt.keep) d.addEventListener('cancel', e => { if (opt.dirty?.()) e.preventDefault(); });
+  document.body.append(d); d.showModal(); return $('.bd', d);
+}
+function closeSheet() { const d = dlg; dlg = null; editing = null; sheetDraw = null; d?.close(); }
+const ask = (title, text, ok, bad) => new Promise(res => { let r = false; const b = sheet(title, `<p>${esc(text)}</p><div class="row" style="margin-top:20px;justify-content:flex-end"><button class="btn line" data-act="x">취소</button><button class="btn ${bad ? 'bad' : ''}" id="ok">${esc(ok)}</button></div>`, { onclose: () => res(r) }); $('#ok', b).onclick = () => { r = true; closeSheet(); }; });
+const typed = (title, text, ok, fn) => { const n = S.snap.trip.data.title, b = sheet(title, `<form><p>${text}</p><label class="f">확인을 위해 여행 이름 <b>${esc(n)}</b>을(를) 입력해 주세요<input id="cf" autocomplete="off"></label><button class="btn bad big" disabled>${ok}</button></form>`), i = $('#cf', b), bt = $('.btn', b); i.oninput = () => bt.disabled = i.value.trim() !== n.trim(); $('form', b).onsubmit = e => { e.preventDefault(); run(() => fn(i.value), bt); }; };
+
+// 항목·여행 정보 공용 입력 폼
+function field([k, label, type], v) {
+  const a = `id="f-${k}" name="${k}"`, val = esc(v);
+  if (Array.isArray(type)) return `<label class="f">${label}<select ${a}>${type.map(o => `<option ${o === (v || '기타') ? 'selected' : ''}>${o}</option>`).join('')}</select></label>`;
+  if (type === 'member') { const ns = S.snap.members.map(m => m.nickname); if (v && !ns.includes(v)) ns.push(v); return `<label class="f">${label}<select ${a}><option value="">정하지 않음</option>${ns.map(o => `<option ${o === v ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`; }
+  if (type === 'area') return `<label class="f">${label}<textarea ${a} maxlength="3000">${val}</textarea></label>`;
+  return `<label class="f">${label}<input ${a} value="${type === 'money' && v ? esc(Number(v).toLocaleString('ko-KR')) : val}" ${type === 'date' || type === 'time' ? `type="${type}"` : type === 'money' ? 'inputmode="numeric" maxlength="15"' : type === 'tel' ? 'type="tel" maxlength="30"' : type === 'url' ? 'inputmode="url" maxlength="500"' : 'maxlength="100"'} ${k === 'title' ? 'required' : ''}></label>`;
+}
+function fields(fs, d) { let h = '', p = []; const flush = () => { h += p.length > 1 ? `<div class="two">${p.join('')}</div>` : p.join(''); p = []; };
+  for (const f of fs) { if (f[2] === 'date' || f[2] === 'time') { p.push(field(f, d[f[0]])); if (p.length === 2) flush(); } else { flush(); h += field(f, d[f[0]]); } } flush(); return h; }
+const read = (fs, el) => Object.fromEntries(fs.map(([k, , t]) => { const v = $(`#f-${k}`, el).value.trim(); return [k, t === 'money' ? Number(v.replace(/\D/g, '')) || 0 : v]; }));
+const diff = (a, b) => Object.fromEntries(Object.entries(a).filter(([k, v]) => v !== (b[k] ?? '') && !(k === 'amount' && v === (Number(b[k]) || 0))));
+
+function editItem(kind, it, draft) {
+  const K = KINDS[kind], base = it ? { ...it.data } : {}, init = draft || (it ? it.data : kind === 'schedule' && S.day !== 'none' ? { date: S.day } : {});
+  const b = sheet(it ? `${K.name} 수정` : K.add, `<form><p id="live" class="mute" role="status" ></p>${fields(K.f, init)}<div class="row wrapy" style="margin-top:20px">${it ? '<button type="button" class="link bad" id="del">삭제</button>' : ''}<span class="grow"></span><button class="btn" id="sv">${it ? '저장' : '추가'}</button></div>${it && api.demo ? '<button type="button" class="link" id="cl">친구가 같은 항목을 먼저 고친 상황 보기</button>' : ''}</form>`,
+    { keep: true, dirty: () => Object.keys(diff(read(K.f, b), init)).length > 0 });
+  editing = it ? { id: it.id, version: it.version } : { id: null };
+  if (it && api.demo) $('#cl', b).onclick = () => { api.friend(it.id); toast('이제 이름을 다르게 고치고 저장해 보세요'); };
+  if (it) $('#del', b).onclick = () => remove(it);
+  $('form', b).onsubmit = e => { e.preventDefault(); const v = read(K.f, b);
+    if (!v.title) return toast('이름을 입력해 주세요');
+    run(async () => {
+      if (!it) { await api.rpc('add_item', { p_trip: S.id, p_kind: kind, p_data: v }); if (kind === 'schedule') S.day = tripDays(S.snap.trip.data).includes(v.date) ? v.date : 'none'; closeSheet(); return refresh(); }
+      const p = diff(v, base); if (!Object.keys(p).length) return closeSheet();
+      await saveMerged('save_item', { p_item: it.id }, p, base, K.f, async () => {
+        if (await ask('삭제된 항목이에요', '고치는 동안 다른 멤버가 이 항목을 삭제했어요. 작성한 내용을 새 항목으로 추가할까요?', '새로 추가')) { await api.rpc('add_item', { p_trip: S.id, p_kind: kind, p_data: { ...base, ...v } }); refresh(); } });
+    }, $('#sv', b)); };
+}
+// 겹치지 않는 칸은 서버가 합치고, 같은 칸이면 둘 중 고르기
+async function saveMerged(fn, key, patch, base, fs, gone) {
+  const r = await api.rpc(fn, { ...key, p_patch: patch, p_base: base });
+  if (r.status === 'gone') { closeSheet(); return gone?.(); }
+  if (r.status === 'ok') { closeSheet(); toast('저장했어요'); return refresh(); }
+  const show = (k, v) => k === 'amount' ? won(v) : String(v ?? '') || '(비어 있음)', name = r.by || '다른 멤버';
+  const b = sheet('같은 부분을 동시에 고쳤어요', `<form><p>남길 내용을 골라 주세요. 다른 칸은 그대로 합쳐져요.</p>${r.fields.map(k => `<div style="margin-top:16px"><b>${esc((fs.find(f => f[0] === k) || [k, k])[1])}</b><label class="vs"><input type="radio" name="${esc(k)}" value="mine" checked><span><span class="mute">내가 쓴 내용</span><br>${esc(show(k, patch[k]))}</span></label><label class="vs"><input type="radio" name="${esc(k)}" value="other"><span><span class="mute">${esc(name)}님이 쓴 내용</span><br>${esc(show(k, r.data[k]))}</span></label></div>`).join('')}<button class="btn big">고른 내용으로 저장</button></form>`, { keep: true, dirty: () => true });
+  $('form', b).onsubmit = e => { e.preventDefault(); const p = { ...patch }, d = new FormData(e.target); r.fields.forEach(k => { if (d.get(k) === 'other') p[k] = r.data[k] ?? ''; }); run(() => saveMerged(fn, key, p, r.data, fs, gone), $('.btn', b)); };
+}
+const remove = it => run(async () => {
+  const cur = S.snap.items.find(i => i.id === it.id) || it, r = await api.rpc('delete_item', { p_item: it.id, p_version: cur.version });
+  if (r.status === 'changed') { await refresh(); return toast(`${r.by || '다른 멤버'}님이 방금 고친 항목이에요. 확인하고 다시 삭제해 주세요`); }
+  closeSheet(); refresh(); toast('삭제했어요', '되돌리기', () => run(async () => { await api.rpc('add_item', { p_trip: S.id, p_kind: cur.kind, p_data: cur.data }); refresh(); }));
+});
+
+const TF = [['title', '여행 이름'], ['dest', '여행지'], ['start', '가는 날', 'date'], ['end', '오는 날', 'date']];
+function tripForm(isNew) {
+  const base = isNew ? {} : { ...S.snap.trip.data };
+  const b = sheet(isNew ? '새 여행 만들기' : '여행 설정', `<form>${fields(TF, base)}<button class="btn big">${isNew ? '여행 만들기' : '저장'}</button></form>${isNew ? '' : `<p class="mute" style="margin-top:12px">${esc(S.snap.trip.by || '나간 멤버')}, ${ago(S.snap.trip.updated_at)} 수정</p>`}${!isNew && S.snap.role === 'owner' ? '<div class="row wrapy" style="margin-top:16px;gap:0 20px"><button class="link" data-act="transfer">방장 넘기기</button><button class="link bad" data-act="deltrip">여행 삭제</button></div>' : ''}`, { keep: true });
+  if (isNew) for (const k of ['start', 'end']) $(`#f-${k}`, b).required = true;
+  $('form', b).onsubmit = e => { e.preventDefault(); const v = read(TF, b);
+    if (!v.start || !v.end) return toast('날짜를 골라 주세요');
+    if (v.end < v.start) return toast('오는 날이 가는 날보다 빨라요');
+    run(async () => { if (isNew) { const id = await api.rpc('create_trip', { p_data: v }); S.tab = 'schedule'; return go('trip-' + id); }
+      const p = diff(v, base); if (!Object.keys(p).length) return closeSheet(); await saveMerged('update_trip', { p_trip: S.id }, p, base, TF); }, $('.btn', b)); };
+}
+
+function permSheet(id) {
+  const m = S.snap.members.find(x => x.id === id); if (!m) return; const own = S.snap.role === 'owner'; let role = m.role, p = { ...m.perms };
+  const b = sheet(`${m.nickname}님의 권한`, `<form><div id="rs"></div><div id="ps"></div><button class="btn big">권한 저장</button></form>${own ? '<button class="link bad" id="kick" style="margin-top:12px">여행에서 내보내기</button>' : ''}`);
+  const draw = () => {
+    $('#rs', b).innerHTML = Object.keys(ROLE_DESC).filter(r => own || r !== 'admin').map(r => `<label class="role"><input type="radio" name="r" value="${r}" ${r === role ? 'checked' : ''}><span><b>${ROLE[r]}</b><br><span class="mute">${ROLE_DESC[r]}</span></span></label>`).join('');
+    $('#ps', b).innerHTML = own ? `<div class="pane" style="margin-top:20px"><h3>세부 권한</h3>${Object.entries(PERMS).map(([k, n]) => `<label class="sw">${n}<input type="checkbox" role="switch" name="${k}" ${p[k] && !(k === 'budget_edit' && !p.budget_view) ? 'checked' : ''} ${k === 'budget_edit' && !p.budget_view ? 'disabled' : ''}></label>`).join('')}</div>` : '<p class="mute" style="margin-top:12px">항목별 세부 권한은 방장만 조절할 수 있어요.</p>';
+  }; draw();
+  b.addEventListener('change', e => { const t = e.target; if (t.name === 'r') { role = t.value; p = defaults(role); draw(); $(`[value=${role}]`, b).focus(); } else { p[t.name] = t.checked; if (t.name === 'budget_view') { if (!t.checked) p.budget_edit = false; draw(); $('[name=budget_view]', b).focus(); } } });
+  $('form', b).onsubmit = e => { e.preventDefault(); run(async () => { await api.rpc('set_member', { p_trip: S.id, p_user: id, p_role: role, p_perms: p }); closeSheet(); toast(`${m.nickname}님의 권한을 바꿨어요`); refresh(); }, $('.btn', b)); };
+  if (own) $('#kick', b).onclick = async () => { if (await ask(`${m.nickname}님을 내보낼까요?`, '바로 여행을 볼 수 없게 돼요. 작성한 내용은 그대로 남아요.', '내보내기', true)) run(async () => { await api.rpc('remove_member', { p_trip: S.id, p_user: id }); toast('내보냈어요'); refresh(); }); };
+}
+
+const linkOf = t => (api.demo ? 'https://내사이트.vercel.app/' : location.origin + location.pathname) + '#join-' + t;
+async function copy(t) { try { await navigator.clipboard.writeText(t); toast('초대 링크를 복사했어요'); } catch { toast('복사하지 못했어요. 링크를 길게 눌러 복사해 주세요'); } }
+async function send(t, text) { if (!navigator.share) return copy(t); try { await navigator.share({ title: S.snap.trip.data.title, text, url: t }); } catch (e) { if (e.name !== 'AbortError') copy(t); } }
+function shareSheet() {
+  let open = false; const b = sheet('공유', '');
+  sheetDraw = () => {
+    const s = S.snap, l = s.link, own = s.role === 'owner', em = $('#em', b)?.value || '', er = $('#er', b)?.value || 'editor', foc = document.activeElement?.id;
+    open = $('#d-set', b)?.open ?? open; const mo = $('#d-em', b)?.open || s.emails?.length;
+    const exp = l && (l.expires_at ? (new Date(l.expires_at) < new Date ? '만료됨' : `${fd(iso(new Date(l.expires_at)))}까지`) : '기간 제한 없음');
+    b.innerHTML = `${reqs()}${l ? `<section class="pane"><h3>초대 링크</h3>${l.enabled ? `<div class="lnk"><code>${esc(linkOf(l.token))}</code><button class="btn" data-act="copy">복사</button></div>${navigator.share ? '<button class="btn line" style="width:100%;margin-top:8px;min-height:48px" data-act="send">카카오톡 등으로 보내기</button>' : ''}<p class="mute" style="margin-top:8px">${l.approval ? '요청을 수락하면' : '링크를 열면 바로'} ${ROLE[l.role]}로 참여해요.</p>` : '<p class="mute" style="margin:4px 0 10px">링크가 꺼져 있어 아무도 참여할 수 없어요.</p><button class="btn" data-act="linkon">초대 링크 켜기</button>'}
+      <details id="d-set" ${open ? 'open' : ''}><summary>링크 공유 설정${ic('down', 18)}</summary><p class="mute">${exp}, ${l.max_uses}명 중 ${l.used}명 참여</p>
+        <label class="sw">초대 링크 사용<input type="checkbox" role="switch" id="l-on" ${l.enabled ? 'checked' : ''}></label>
+        <label class="sw">수락해야 참여<input type="checkbox" role="switch" id="l-ap" ${l.approval ? 'checked' : ''} ${own || !l.approval ? '' : 'disabled'}></label>
+        <div class="two"><label class="f">처음 권한<select id="l-ro">${['viewer', 'editor'].map(r => `<option value="${r}" ${r === l.role ? 'selected' : ''}>${ROLE[r]}</option>`).join('')}</select></label>
+        <label class="f">초대 인원<select id="l-mx">${[...new Set([1, 5, 10, 20, 50, 100, l.max_uses])].sort((a, b) => a - b).map(n => `<option value="${n}" ${n === l.max_uses ? 'selected' : ''}>${n}명</option>`).join('')}</select></label></div>
+        <label class="f">만료 기간<select id="l-ex"><option value="keep">${exp}</option><option value="1">지금부터 1일</option><option value="7">지금부터 7일</option><option value="30">지금부터 30일</option>${l.expires_at ? '<option value="0">기간 제한 없음</option>' : ''}</select></label>
+        <button class="link bad" data-act="rotate">링크 폐기하고 새로 만들기</button></details>
+      ${api.demo && l.enabled ? '<button class="link" data-act="tryjoin">초대받은 사람이 보는 화면 열기</button>' : ''}</section>
+      <section class="pane"><details id="d-em" ${mo ? 'open' : ''}><summary>이메일로 초대${ic('down', 18)}</summary><form data-form="email"><div class="two"><label class="f">이메일<input id="em" type="email" required value="${esc(em)}"></label><label class="f">권한<select id="er">${(own ? ['editor', 'viewer', 'admin'] : ['editor', 'viewer']).map(r => `<option value="${r}" ${r === er ? 'selected' : ''}>${ROLE[r]}</option>`).join('')}</select></label></div><button class="btn line" style="margin-top:12px">초대 만들기</button></form>
+      ${s.emails.map(e => `<div class="row wrapy" style="margin-top:12px;gap:0 14px"><span class="grow" style="flex-basis:100%">${esc(e.email)} <span class="tag">${ROLE[e.role]}</span> <span class="mute">${new Date(e.expires_at) < new Date ? '만료됨' : fd(iso(new Date(e.expires_at))) + '까지'}</span></span>${e.token ? `<a class="link" style="display:flex;align-items:center" href="${mail(e)}">메일 쓰기</a><button class="link" data-act="mcopy" data-id="${esc(e.token)}">링크 복사</button>` : ''}<button class="link bad" data-act="mcancel" data-id="${esc(e.id)}">취소</button></div>`).join('')}</details></section>` : ''}
+      <section class="pane"><div class="row"><h3 class="grow">참여 멤버 ${s.members.length}명</h3><button class="link" data-act="tab" data-id="members">${l ? '권한 관리' : '멤버 보기'}</button></div>${s.members.map(m => `<div class="row" style="padding:7px 0">${av(m)}<span class="grow">${esc(m.nickname)}${m.id === S.me.id ? ' (나)' : ''}</span><span class="tag ${m.role}">${ROLE[m.role]}</span></div>`).join('')}</section>`;
+    if (foc) $('#' + CSS.escape(foc), b)?.focus({ preventScroll: true });
+  }; sheetDraw();
+  b.addEventListener('change', e => { if (e.target.id.startsWith('l-')) { const x = $('#l-ex', b).value; saveLink({ enabled: $('#l-on', b).checked, approval: $('#l-ap', b).checked, role: $('#l-ro', b).value, max_uses: +$('#l-mx', b).value, ...(x === 'keep' ? {} : { expires_at: +x ? new Date(Date.now() + x * 864e5).toISOString() : null }) }); } });
+}
+const mail = e => `mailto:${encodeURIComponent(e.email)}?subject=${encodeURIComponent(`'${S.snap.trip.data.title}' 여행에 초대해요`)}&body=${encodeURIComponent(`${S.me.nickname}님이 '${S.snap.trip.data.title}' 여행에 초대했어요.\n아래 링크를 열고 ${e.email} 계정으로 로그인하면 참여할 수 있어요.\n\n${linkOf(e.token)}`)}`;
+const saveLink = o => run(async () => { const l = { ...S.snap.link, ...o }; try { await api.rpc('save_link', { p_trip: S.id, p_enabled: l.enabled, p_expires: l.expires_at, p_max: l.max_uses, p_role: l.role, p_approval: l.approval }); } finally { await refresh(); } });
+
+/* ───────── 동작 ───────── */
+const A = {
+  x: () => dlg?.close(), reload: () => location.reload(), home: () => go(''), quit: () => { store.set('join'); go(''); }, open: i => { S.tab = 'schedule'; go('trip-' + i); },
+  new: () => tripForm(true), trip: () => tripForm(false), share: shareSheet, add: () => editItem(S.tab), perm: permSheet,
+  edit: i => { const x = S.snap.items.find(y => y.id === i); x && editItem(x.kind, x); },
+  tab: i => { closeSheet(); if (i === 'chat' && S.tab !== 'chat') S.prev = S.tab; S.tab = i; S.fresh.clear(); render(); scrollTo(0, 0); },
+  goday: i => { S.tab = 'schedule'; S.day = i; S.fresh.clear(); render(); },
+  day: i => { S.day = i; S.fresh.clear(); render(); },
+  done: (i, el) => { const x = S.snap.items.find(y => y.id === i), base = x.data.done ?? null, was = !!base; x.data.done = el.checked; render();
+    run(async () => { try { await api.rpc('save_item', { p_item: i, p_patch: { done: !was }, p_base: { done: base } }).then(r => { if (r.status === 'conflict') toast('다른 멤버가 먼저 바꿨어요'); }); } finally { await refresh(); } }); },
+  map: p => sheet(p, `<a class="btn line" style="display:flex;min-height:52px" href="https://map.naver.com/p/search/${encodeURIComponent(p)}" target="_blank" rel="noopener">네이버 지도에서 보기</a><a class="btn line" style="display:flex;min-height:52px;margin-top:8px" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p)}" target="_blank" rel="noopener">구글 지도에서 보기</a>${S.tab === 'chat' ? '' : '<button class="btn big" style="margin-top:8px" id="tochat">채팅방에 공유하기</button>'}`).querySelector('#tochat')?.addEventListener('click', () => { const x = S.snap.items.find(i => i.data.place === p); A.tab('chat'); sendMsg({ place: { name: p, cat: x?.data.cat || '' } }); }),
+  ...CA,
+  friend: () => api.friend(), mode: i => { S.mode = i; render(); }, social: i => run(() => api.social(i)),
+  me: () => { sheet('내 프로필', profileForm(S.me) + (api.demo ? '' : '<button class="link" data-act="out" style="margin-top:10px">로그아웃</button>')); },
+  out: () => run(async () => { await api.signOut(); S.mode = 'in'; route(); }),
+  join: (_, b) => run(async () => { const r = await api.rpc('join_trip', { p_token: S.token }); if (r.status === 'joined') { store.set('join'); go('trip-' + r.trip_id); } else route(); }, b),
+  yes: (i, b) => run(async () => { await api.rpc('answer_request', { p_trip: S.id, p_user: i, p_accept: true }); toast('참여를 수락했어요'); refresh(); }, b),
+  no: (i, b) => run(async () => { await api.rpc('answer_request', { p_trip: S.id, p_user: i, p_accept: false }); refresh(); }, b),
+  copy: () => copy(linkOf(S.snap.link.token)), send: () => send(linkOf(S.snap.link.token), `'${S.snap.trip.data.title}' 여행 계획을 같이 써요`), mcopy: i => copy(linkOf(i)),
+  mcancel: i => run(async () => { await api.rpc('cancel_email_invite', { p_id: i }); refresh(); }), linkon: () => saveLink({ enabled: true }),
+  rotate: async () => { const y = await ask('초대 링크를 폐기할까요?', '지금까지 보낸 링크는 바로 쓸 수 없게 되고, 새 링크가 만들어져요. 이미 참여한 멤버는 그대로예요.', '폐기하고 새로 만들기', true); if (y) await run(async () => { await api.rpc('rotate_link', { p_trip: S.id }); await refresh(); toast('새 링크를 만들었어요'); }); shareSheet(); },
+  tryjoin: () => { const t = S.snap.link.token; api.as('u8'); go('join-' + t); },
+  leave: async () => { if (await ask('여행에서 나갈까요?', '나가면 바로 이 여행을 볼 수 없어요. 다시 참여하려면 초대가 필요해요.', '나가기', true)) run(async () => { await api.rpc('leave_trip', { p_trip: S.id }); go(''); }); },
+  deltrip: () => typed('여행 삭제', '일정, 예산, 기록이 모두 지워지고 되돌릴 수 없어요.', '여행 삭제', async c => { const id = S.id; S.view = 'load'; try { await api.rpc('delete_trip', { p_trip: id, p_confirm: c }); } catch (e) { S.view = 'trip'; throw e; } go(''); toast('여행을 삭제했어요'); }),
+  transfer: () => { const o = S.snap.members.filter(m => m.role !== 'owner'); if (!o.length) return toast('넘겨받을 멤버를 먼저 초대해 주세요');
+    typed('방장 넘기기', `<label class="f" style="margin-top:0">새 방장<select id="to">${o.map(m => `<option value="${esc(m.id)}">${esc(m.nickname)}</option>`).join('')}</select></label><span class="mute" style="display:block;margin-top:8px">나는 관리자가 되고, 방장을 되찾으려면 새 방장이 다시 넘겨줘야 해요.</span>`, '방장 넘기기', async c => { await api.rpc('transfer_trip', { p_trip: S.id, p_user: $('#to').value, p_confirm: c }); closeSheet(); toast('방장을 넘겼어요'); refresh(); }); }
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-act],a'); if (b?.matches('a:not([data-act])')) return; if (b && !b.disabled) A[b.dataset.act]?.(b.dataset.id, b); });
+document.addEventListener('change', async e => {
+  if (e.target.id === 'as') { api.as(e.target.value); S.tab = S.tab === 'budget' ? 'schedule' : S.tab; route(); }
+  if (e.target.id === 'file') run(async () => { const f = e.target.files[0]; if (!f) return; const im = new Image; im.src = URL.createObjectURL(f); try { await im.decode(); } catch { throw new Error('이 사진은 열 수 없어요. 다른 사진을 골라 주세요'); }
+    const c = document.createElement('canvas'), n = Math.min(im.width, im.height); c.width = c.height = 128; c.getContext('2d').drawImage(im, (im.width - n) / 2, (im.height - n) / 2, n, n, 0, 0, 128, 128); S.pic = c.toDataURL('image/jpeg', .8); $('#pic').innerHTML = av({ avatar: S.pic, nickname: '' }, 56); });
+});
+document.addEventListener('submit', e => { const k = e.target.dataset.form; if (!k) return; e.preventDefault(); const f = e.target, bt = $('.btn', f), v = i => $('#' + i, f)?.value;
+  run(async () => {
+    if (k === 'auth') { const m = S.mode; if (m === 'in') return void await api.signIn(v('email'), v('pw'));
+      if (m === 'reset') await api.reset(v('email')); else { const r = await api.signUp(v('email'), v('pw')); if (r.session) return; if (r.user && !r.user.identities?.length) throw new Error('이미 가입한 이메일이에요. 로그인해 주세요'); }
+      S.mode = 'sent'; render(); }
+    if (k === 'newpw') { await api.newPassword(v('pw')); S.mode = 'in'; toast('비밀번호를 바꿨어요'); route(); }
+    if (k === 'profile') { await api.rpc('save_profile', { p_nickname: v('nick'), p_avatar: S.pic || S.me?.avatar || null }); S.pic = null; closeSheet(); route(); }
+    if (k === 'email') { await api.rpc('email_invite', { p_trip: S.id, p_email: v('em'), p_role: v('er') }); $('#em').value = ''; await refresh(); toast('초대를 만들었어요. 메일이나 링크로 전해 주세요'); }
+  }, bt); });
+
+api.ready(ev => { if (ev === 'recovery') { S.mode = 'newpw'; S.view = 'auth'; render(); } else if (S.mode !== 'newpw') { S.mode = 'in'; route(); } })
+  .then(() => { if (api.demo && !location.hash) { S.view = 'trip'; history.replaceState(null, '', '#trip-' + api.tid); } return route(); })
+  .catch(e => { S.view = 'error'; S.err = e.message; render(); });
+}
+</script>
+</body>
+</html>
